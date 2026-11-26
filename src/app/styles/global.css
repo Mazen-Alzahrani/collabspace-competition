@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+
+/* Design tokens sampled from the Figma frames (Team C). Replace with exact Figma variables if needed. */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-primary: #3f5cf1;
+  --color-primary-hover: #3249d6; /* derived: darker primary, not in the design */
+  --color-primary-soft: #e9effe;
+  --color-primary-foreground: #ffffff;
+
+  --color-background: #f6f8fa;
+  --color-surface: #ffffff;
+  --color-field: #f9fafb;
+  --color-foreground: #222936;
+  --color-muted: #768094;
+  --color-border: #e3e7ec;
+  --color-border-strong: #d8dee6;
+
+  /* Kanban column headers */
+  --color-status-todo: #f9fafb;
+  --color-status-progress: #e9effe;
+  --color-status-review: #f6edf5;
+  --color-status-done: #edf6eb;
+
+  /* Priority chips (text + soft background) */
+  --color-priority-high: #c04035;
+  --color-priority-high-soft: #f6ebea;
+  --color-priority-medium: #dabb43;
+  --color-priority-medium-soft: #fdfae9;
+  --color-priority-low: #5ca242;
+  --color-priority-low-soft: #edf6eb;
+
+  --color-success: #5ca242;
+  --color-danger: #c04035;
+  --color-accent-orange: #e5a13b;
+  --color-accent-purple: #71357b;
+  --color-accent-teal: #66b7b3;
+  --color-project-active: #db4375;
+
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}

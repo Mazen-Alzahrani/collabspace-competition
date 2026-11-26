@@ -1,0 +1,3 @@
+# Supply-chain hygiene (docs/16): ignore packages published < 1 day ago, pin exact versions.
+minimumReleaseAge: 1440
+savePrefix: ''
