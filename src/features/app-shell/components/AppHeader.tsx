@@ -10,7 +10,7 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-surface">
-      <div className="mx-auto flex max-w-[1600px] items-center gap-4 px-4 py-3 sm:px-8">
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-8">
         <Link to="/" className="shrink-0 text-xl font-semibold">
           {t('appName')}
         </Link>

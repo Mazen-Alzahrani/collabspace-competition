@@ -10,7 +10,10 @@ export function PrimaryNav() {
   const { t } = useTranslation(SHELL_NS);
 
   return (
-    <nav aria-label={t('nav.label')} className="min-w-0 rounded-full bg-field p-1">
+    <nav
+      aria-label={t('nav.label')}
+      className="order-last w-full min-w-0 rounded-full bg-field p-1 lg:order-none lg:w-auto"
+    >
       <ul className="flex items-center gap-1 overflow-x-auto">
         {NAV_ITEMS.map((item) => (
           <li key={item.id}>
