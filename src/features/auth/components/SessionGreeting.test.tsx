@@ -4,20 +4,8 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/test-utils';
-import { API, userDto } from '../test-fixtures';
+import { API, meResponse } from '../test-fixtures';
 import { SessionGreeting } from './SessionGreeting';
-
-const meResponse = {
-  success: true,
-  message: 'Profile retrieved successfully.',
-  data: {
-    user: userDto,
-    stats: { completed_tasks: 1, total_tasks: 3, hours_worked: 4.5 },
-    recent_activities: [],
-    teams: [],
-    projects: [],
-  },
-};
 
 describe('SessionGreeting', () => {
   it('shows a loading state, then greets the user by name', async () => {

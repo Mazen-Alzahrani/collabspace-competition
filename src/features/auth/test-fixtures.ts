@@ -29,6 +29,18 @@ export const tokenResponse = (message = 'Logged in successfully.') => ({
   data: { user: userDto, token: 'test-token-123', token_type: 'Bearer' },
 });
 
+export const meResponse = {
+  success: true,
+  message: 'Profile retrieved successfully.',
+  data: {
+    user: userDto,
+    stats: { completed_tasks: 1, total_tasks: 3, hours_worked: 4.5 },
+    recent_activities: [],
+    teams: [],
+    projects: [],
+  },
+};
+
 export const validationError = (errors: Record<string, string[]>) => ({
   message: 'The given data was invalid.',
   errors,

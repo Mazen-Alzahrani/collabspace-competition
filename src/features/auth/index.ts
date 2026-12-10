@@ -6,6 +6,7 @@ export { LoginForm } from './components/LoginForm';
 export { LogoutButton } from './components/LogoutButton';
 export { RegisterForm } from './components/RegisterForm';
 export { SessionGreeting } from './components/SessionGreeting';
+export { useCurrentUser } from './hooks/use-current-user';
 export { requireAuth, requireGuest } from './model/guards';
 export { connectSessionToHttp } from './model/http-session';
 export { loginSearchSchema } from './schemas/auth-forms.schema';

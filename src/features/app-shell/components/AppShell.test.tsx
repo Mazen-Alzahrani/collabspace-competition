@@ -1,0 +1,123 @@
+import { act, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+  type AnyRouter,
+} from '@tanstack/react-router';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { expectNoA11yViolations } from '@/test/axe';
+import { server } from '@/test/msw/server';
+import { renderWithProviders } from '@/test/test-utils';
+import '../i18n';
+import { AppShell } from './AppShell';
+
+function renderShell() {
+  const root = createRootRoute({
+    component: () => (
+      <AppShell>
+        <Outlet />
+      </AppShell>
+    ),
+  });
+  const home = createRoute({
+    getParentRoute: () => root,
+    path: '/',
+    component: () => <h1>Home page</h1>,
+  });
+  const other = createRoute({
+    getParentRoute: () => root,
+    path: '/other',
+    component: () => <h1>Other page</h1>,
+  });
+  const router: AnyRouter = createRouter({
+    routeTree: root.addChildren([home, other]),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  });
+  return { ...renderWithProviders(<RouterProvider router={router} />), router };
+}
+
+const API = 'http://localhost/api/v1';
+
+/** Minimal GET /auth/me payload (API shape) for the signed-in user. */
+const meResponse = {
+  success: true,
+  message: 'Profile retrieved successfully.',
+  data: {
+    user: {
+      id: 7,
+      name: 'Sara Ali',
+      email: 'sara@example.com',
+      job_title: 'Designer',
+      avatar_url: null,
+      available_status: 'available',
+      current_project: null,
+    },
+    stats: { completed_tasks: 1, total_tasks: 3, hours_worked: 4.5 },
+  },
+};
+
+const meOk = () => server.use(http.get(`${API}/auth/me`, () => HttpResponse.json(meResponse)));
+
+describe('AppShell', () => {
+  it('shows the signed-in user name and job title', async () => {
+    meOk();
+    renderShell();
+    expect(await screen.findByText('Sara Ali')).toBeInTheDocument();
+    expect(screen.getByText('Designer')).toBeInTheDocument();
+  });
+
+  it('keeps sign-out available when the profile fails to load', async () => {
+    server.use(
+      http.get(`${API}/auth/me`, () => HttpResponse.json({ message: 'x' }, { status: 500 })),
+    );
+    renderShell();
+    expect(await screen.findByText('Could not load your profile.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled();
+  });
+
+  it('marks the current page in the nav and shows unbuilt pages as disabled', async () => {
+    meOk();
+    renderShell();
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    const dashboard = await screen.findByRole('link', { name: 'Dashboard' });
+    expect(nav).toContainElement(dashboard);
+    expect(dashboard).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('link', { name: /Projects/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Projects').closest('[aria-disabled="true"]')).toBeInTheDocument();
+  });
+
+  it('moves focus to the main area after navigating, but not on first load', async () => {
+    meOk();
+    const { router } = renderShell();
+    const main = await screen.findByRole('main');
+    expect(main).not.toHaveFocus();
+    await act(async () => {
+      router.history.push('/other');
+    });
+    expect(await screen.findByRole('heading', { name: 'Other page' })).toBeInTheDocument();
+    expect(main).toHaveFocus();
+  });
+
+  it('skip link moves focus to the main area', async () => {
+    meOk();
+    renderShell();
+    const main = await screen.findByRole('main');
+    await userEvent.tab();
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(main).toHaveFocus();
+  });
+
+  it('has no accessibility violations', async () => {
+    meOk();
+    const { container } = renderShell();
+    await screen.findByText('Sara Ali');
+    await expectNoA11yViolations(container);
+  });
+});

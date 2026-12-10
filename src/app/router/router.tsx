@@ -51,11 +51,12 @@ const forgotPasswordRoute = createRoute({
   ),
 });
 
-// Signed-in area. The app shell layout will be added here.
+// Signed-in area, framed by the app shell.
 const appLayout = createRoute({
   getParentRoute: () => rootRoute,
   id: '_app',
   beforeLoad: requireAuth,
+  component: lazyRouteComponent(() => import('@/routes/_layouts/AppShellLayout'), 'AppShellLayout'),
 });
 
 const homeRoute = createRoute({
