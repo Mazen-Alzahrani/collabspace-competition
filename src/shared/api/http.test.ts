@@ -19,6 +19,15 @@ describe('http client', () => {
     await expect(http.get('/me', userSchema)).resolves.toEqual({ id: 1, name: 'Mazen' });
   });
 
+  it('accepts success responses that omit the message field (GET /dashboard)', async () => {
+    server.use(
+      mswHttp.get(`${API}/dashboard`, () =>
+        HttpResponse.json({ success: true, data: { id: 1, name: 'Mazen' } }),
+      ),
+    );
+    await expect(http.get('/dashboard', userSchema)).resolves.toEqual({ id: 1, name: 'Mazen' });
+  });
+
   it('sends the Bearer token when one is configured', async () => {
     let authHeader: string | null = null;
     server.use(

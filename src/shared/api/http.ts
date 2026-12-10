@@ -25,8 +25,15 @@ export function configureHttp(next: Partial<HttpHooks>): void {
   hooks = { ...hooks, ...next };
 }
 
-/** Success envelope used by the CollabSpace API: { success, message, data }. `data` is validated per call. */
-const envelopeSchema = z.object({ success: z.boolean(), message: z.string(), data: z.unknown() });
+/**
+ * Success envelope used by the CollabSpace API: { success, message?, data }. `data` is validated per call.
+ * `message` is optional because some endpoints (e.g. GET /dashboard) omit it.
+ */
+const envelopeSchema = z.object({
+  success: z.boolean(),
+  message: z.string().optional(),
+  data: z.unknown(),
+});
 
 const errorBodySchema = z.object({
   message: z.string().optional(),
