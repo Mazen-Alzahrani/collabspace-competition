@@ -14,7 +14,8 @@ export function PrimaryNav() {
       aria-label={t('nav.label')}
       className="order-last w-full min-w-0 rounded-full bg-field p-1 lg:order-none lg:w-auto"
     >
-      <ul className="flex items-center gap-1 overflow-x-auto">
+      {/* `relative` keeps the absolutely-positioned sr-only spans inside the scroll area; without it they widen the whole page. */}
+      <ul className="relative flex items-center gap-1 overflow-x-auto">
         {NAV_ITEMS.map((item) => (
           <li key={item.id}>
             {item.to ? (
