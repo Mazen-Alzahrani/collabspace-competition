@@ -1,7 +1,7 @@
 /** API-shaped (snake_case) payloads for auth tests. */
 export const API = 'http://localhost/api/v1';
 
-export const userDto = {
+const userDto = {
   id: 7,
   name: 'Sara Ali',
   email: 'sara@example.com',

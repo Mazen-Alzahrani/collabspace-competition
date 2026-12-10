@@ -3,7 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import type { AppErrorKind } from '@/shared/lib/app-error';
 import { common } from './locales/en/common';
 
-export const defaultNS = 'common';
+const defaultNS = 'common';
 
 void i18n.use(initReactI18next).init({
   lng: 'en',

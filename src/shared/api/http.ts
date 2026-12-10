@@ -62,7 +62,7 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-export async function request<S extends z.ZodType>(
+async function request<S extends z.ZodType>(
   method: HttpMethod,
   path: string,
   schema: S,
