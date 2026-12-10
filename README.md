@@ -12,15 +12,17 @@ pnpm dev                 # http://localhost:5173  (يمرّر /api إلى collab
 
 ## السكربتات
 
-| الأمر               | الوظيفة                                     |
-| ------------------- | ------------------------------------------- |
-| `pnpm typecheck`    | TypeScript strict                           |
-| `pnpm lint`         | oxlint (type-aware) + حدود المعمارية        |
-| `pnpm format:check` | Prettier                                    |
-| `pnpm test`         | Vitest + Testing Library + MSW + vitest-axe |
-| `pnpm build`        | typecheck + إنتاج Vite                      |
-| `pnpm knip`         | كشف الكود/الاعتماديات غير المستخدمة         |
-| `pnpm e2e`          | Playwright (يبني ويشغّل preview)             |
+| الأمر               | الوظيفة                                                      |
+| ------------------- | ------------------------------------------------------------ |
+| `pnpm typecheck`    | TypeScript strict                                            |
+| `pnpm lint`         | oxlint (type-aware) + حدود المعمارية                         |
+| `pnpm format:check` | Prettier                                                     |
+| `pnpm test`         | Vitest + Testing Library + MSW + vitest-axe                  |
+| `pnpm build`        | typecheck + إنتاج Vite                                       |
+| `pnpm knip`         | كشف الكود/الاعتماديات غير المستخدمة                          |
+| `pnpm e2e`          | Playwright (يبني ويشغّل preview)                              |
+| `pnpm verify`       | كل الفحوصات بالتسلسل (typecheck→lint→format→test→build→knip) |
+| `pnpm verify:full`  | `verify` + Playwright e2e                                    |
 
 ## البنية
 

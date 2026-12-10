@@ -21,6 +21,8 @@
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
     "knip": "knip",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build && pnpm knip",
+    "verify:full": "pnpm verify && pnpm e2e",
     "prepare": "husky"
   },
   "dependencies": {
