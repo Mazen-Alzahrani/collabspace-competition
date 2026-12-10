@@ -7,4 +7,7 @@ test-results
 .env
 .env.*.local
 .DS_Store
+
+# Personal learning notes (not part of the project)
+learn/
 *.tsbuildinfo

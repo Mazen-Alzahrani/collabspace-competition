@@ -3,10 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { App } from './App';
 
 describe('App', () => {
-  it('renders the home route through the router', async () => {
+  it('sends signed-out visitors to the sign-in page', async () => {
     render(<App />);
-    expect(
-      await screen.findByRole('heading', { name: 'CollabSpace', level: 1 }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome back', level: 1 })).toBeVisible();
+    expect(window.location.pathname).toBe('/login');
   });
 });

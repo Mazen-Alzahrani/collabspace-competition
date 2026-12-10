@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client';
 import '@/shared/i18n';
 import { logger } from '@/shared/lib/logger';
 import { App } from './App';
+import { setupSession } from './session';
 import './styles/global.css';
+
+setupSession();
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element #root not found');
