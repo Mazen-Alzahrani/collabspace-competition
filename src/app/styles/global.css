@@ -30,6 +30,9 @@
   --color-priority-medium-soft: #fdfae9;
   --color-priority-low: #5ca242;
   --color-priority-low-soft: #edf6eb;
+  /* Derived (not in the design): darker text for the Medium/Low chips so they pass AA contrast. */
+  --color-priority-medium-strong: #8a6d00;
+  --color-priority-low-strong: #3f7a2a;
 
   --color-success: #5ca242;
   --color-danger: #c04035;

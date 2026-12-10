@@ -74,8 +74,6 @@ export const en = {
     },
   },
   session: {
-    greeting: 'Hi, {{name}}',
-    loadError: 'We could not load your profile.',
     logout: 'Sign out',
   },
 } as const;

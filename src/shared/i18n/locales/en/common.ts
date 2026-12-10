@@ -19,8 +19,4 @@ export const common = {
     title: 'Page not found',
     description: 'The page you are looking for does not exist.',
   },
-  home: {
-    title: 'CollabSpace',
-    subtitle: 'Project setup is ready. Features are coming next.',
-  },
 } as const;

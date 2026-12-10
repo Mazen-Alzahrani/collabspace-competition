@@ -6,6 +6,7 @@ import {
   lazyRouteComponent,
 } from '@tanstack/react-router';
 import { loginSearchSchema, requireAuth, requireGuest } from '@/features/auth';
+import { dashboardQueryOptions } from '@/features/dashboard';
 import { queryClient } from '@/shared/lib/query-client';
 import { RootLayout } from '@/routes/_layouts/RootLayout';
 import { NotFoundRoute } from '@/routes/NotFoundRoute';
@@ -59,15 +60,22 @@ const appLayout = createRoute({
   component: lazyRouteComponent(() => import('@/routes/_layouts/AppShellLayout'), 'AppShellLayout'),
 });
 
-const homeRoute = createRoute({
+const dashboardRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/',
-  component: lazyRouteComponent(() => import('@/routes/home/HomeRoute'), 'HomeRoute'),
+  // Start fetching while the route chunk loads; the component reads it from the cache.
+  loader: ({ context }) => {
+    void context.queryClient.prefetchQuery(dashboardQueryOptions());
+  },
+  component: lazyRouteComponent(
+    () => import('@/routes/dashboard/DashboardRoute'),
+    'DashboardRoute',
+  ),
 });
 
 const routeTree = rootRoute.addChildren([
   guestLayout.addChildren([loginRoute, registerRoute, forgotPasswordRoute]),
-  appLayout.addChildren([homeRoute]),
+  appLayout.addChildren([dashboardRoute]),
 ]);
 
 export const router = createRouter({
