@@ -58,7 +58,7 @@ src/
 
 `vercel.json` يمرّر `/api/*` إلى الـ API ويعيد باقي المسارات إلى `index.html` (SPA). المتغيّر `VITE_API_URL` الافتراضي `/api/v1`.
 
-إعداد Vercel: Framework = Vite، Build = `pnpm build`، Output = `dist`. لا متغيّرات بيئة مطلوبة (الافتراضي `/api/v1`).
+إعداد Vercel: Framework = Vite، Build = `pnpm build`، Output = `dist`. لا متغيّرات بيئة مطلوبة في Vercel: القيمة العامة `VITE_API_URL=/api/v1` موجودة في `.env.production` (ملف `.env.development` لا يُقرأ في بناء الإنتاج).
 
 ## التحقق قبل التسليم
 
