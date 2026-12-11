@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-router';
 import { loginSearchSchema, requireAuth, requireGuest } from '@/features/auth';
 import { dashboardQueryOptions } from '@/features/dashboard';
+import { projectListQueryOptions } from '@/features/projects';
 import { queryClient } from '@/shared/lib/query-client';
 import { RootLayout } from '@/routes/_layouts/RootLayout';
 import { NotFoundRoute } from '@/routes/NotFoundRoute';
@@ -73,9 +74,60 @@ const dashboardRoute = createRoute({
   ),
 });
 
+const projectsRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'projects',
+  loader: ({ context }) => {
+    void context.queryClient.prefetchQuery(projectListQueryOptions());
+  },
+  component: lazyRouteComponent(() => import('@/routes/projects/ProjectsRoute'), 'ProjectsRoute'),
+});
+
+// Static `new` wins over the dynamic `$projectId` sibling.
+const newProjectRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'projects/new',
+  component: lazyRouteComponent(
+    () => import('@/routes/projects/NewProjectRoute'),
+    'NewProjectRoute',
+  ),
+});
+
+const projectLayoutRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'projects/$projectId',
+  component: lazyRouteComponent(
+    () => import('@/routes/projects/ProjectLayoutRoute'),
+    'ProjectLayoutRoute',
+  ),
+});
+
+const projectOverviewRoute = createRoute({
+  getParentRoute: () => projectLayoutRoute,
+  path: '/',
+  component: lazyRouteComponent(
+    () => import('@/routes/projects/ProjectOverviewRoute'),
+    'ProjectOverviewRoute',
+  ),
+});
+
+const projectTeamsRoute = createRoute({
+  getParentRoute: () => projectLayoutRoute,
+  path: 'teams',
+  component: lazyRouteComponent(
+    () => import('@/routes/projects/ProjectTeamsRoute'),
+    'ProjectTeamsRoute',
+  ),
+});
+
 const routeTree = rootRoute.addChildren([
   guestLayout.addChildren([loginRoute, registerRoute, forgotPasswordRoute]),
-  appLayout.addChildren([dashboardRoute]),
+  appLayout.addChildren([
+    dashboardRoute,
+    projectsRoute,
+    newProjectRoute,
+    projectLayoutRoute.addChildren([projectOverviewRoute, projectTeamsRoute]),
+  ]),
 ]);
 
 export const router = createRouter({

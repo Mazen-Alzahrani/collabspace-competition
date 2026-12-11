@@ -1,4 +1,4 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 
 /** UserResource DTO (API, snake_case) -> User domain model. Unused fields are dropped. */
 const userSchema = z
@@ -9,6 +9,7 @@ const userSchema = z
     job_title: z.string().nullable(),
     avatar_url: z.string().nullable(),
     available_status: z.enum(['available', 'busy', 'away', 'offline']),
+    roles: z.array(z.string()).optional(),
     current_project: z.object({ id: z.number(), name: z.string() }).nullable().optional(),
   })
   .transform((dto) => ({
@@ -18,6 +19,7 @@ const userSchema = z
     jobTitle: dto.job_title,
     avatarUrl: dto.avatar_url,
     availableStatus: dto.available_status,
+    roles: dto.roles ?? [],
     currentProject: dto.current_project ?? null,
   }));
 

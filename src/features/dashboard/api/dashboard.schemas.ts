@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { lenientItems } from './lenient-items';
+import { lenientItems } from '@/shared/lib/lenient-items';
 
 /**
  * GET /dashboard (DTO, snake_case) -> domain model.
