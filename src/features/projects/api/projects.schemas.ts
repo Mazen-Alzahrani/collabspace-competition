@@ -50,7 +50,6 @@ export const projectListSchema = z
     perPage: dto.meta.per_page,
     total: dto.meta.total,
   }));
-export type ProjectList = z.output<typeof projectListSchema>;
 
 const memberSchema = z
   .object({
@@ -69,7 +68,6 @@ const memberSchema = z
     jobTitle: dto.job_title ?? null,
     role: dto.role,
   }));
-export type ProjectMember = z.output<typeof memberSchema>;
 
 const teamRefSchema = z.object({ id: z.number(), name: z.string() });
 
@@ -151,7 +149,6 @@ const teamProgressSchema = z
     completedTasks: dto.completed_tasks,
   }));
 export const projectTeamsSchema = lenientItems(teamProgressSchema);
-export type ProjectTeamProgress = z.output<typeof teamProgressSchema>;
 
 /** After creating we only need the new id; the rest of the (unverified) response is ignored. */
 export const createdProjectSchema = z.object({ id: z.number() });

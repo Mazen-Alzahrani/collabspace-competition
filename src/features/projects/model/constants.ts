@@ -9,6 +9,3 @@ export const PROJECT_STATUSES = [
   'Cancelled',
 ] as const;
 export const PROJECT_PRIORITIES = ['Low', 'Medium', 'High', 'Critical'] as const;
-
-export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
-export type ProjectPriority = (typeof PROJECT_PRIORITIES)[number];
