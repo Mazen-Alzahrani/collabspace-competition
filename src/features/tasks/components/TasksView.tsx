@@ -5,12 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { errorMessageKey } from '@/shared/i18n';
 import { toAppError } from '@/shared/lib/app-error';
+import { useUrlFilters } from '@/shared/lib/use-url-filters';
 import { Alert, Button, buttonVariants, SearchIcon, SelectField } from '@/shared/ui';
 import { MAX_TASK_PAGES } from '../api/tasks.api';
 import { useMoveTask } from '../api/tasks.mutations';
 import { taskBoardQueryOptions } from '../api/tasks.queries';
 import type { Task } from '../api/tasks.schemas';
 import { TASKS_NS } from '../i18n';
+import { boardSearchSchema } from '../schemas/board-search.schema';
 import {
   applyBoardFilters,
   groupByStatus,
@@ -32,11 +34,14 @@ export function TasksView({ projectId }: TasksViewProps) {
   const { data, isPending, isError, error, refetch } = useQuery(taskBoardQueryOptions());
   const moveTask = useMoveTask();
   const dragged = useRef<Task | null>(null);
-  const [filters, setFilters] = useState<BoardFilters>({
-    query: '',
-    projectId: projectId ?? null,
-    mineOnly: false,
-  });
+  const [{ q, project, mine }, update] = useUrlFilters(boardSearchSchema);
+  // The search box keeps its own text so typing never waits for the router; the URL follows.
+  const [text, setText] = useState(q);
+  const filters: BoardFilters = {
+    query: text,
+    projectId: projectId ?? project ?? null,
+    mineOnly: mine,
+  };
 
   const move = (task: Task, status: TaskStatus) => {
     if (task.status !== status) moveTask.mutate({ id: task.id, status });
@@ -78,8 +83,11 @@ export function TasksView({ projectId }: TasksViewProps) {
             <SearchIcon className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-foreground" />
             <input
               type="search"
-              value={filters.query}
-              onChange={(event) => setFilters({ ...filters, query: event.target.value })}
+              value={text}
+              onChange={(event) => {
+                setText(event.target.value);
+                update({ q: event.target.value });
+              }}
               placeholder={t('toolbar.searchPlaceholder')}
               className="h-12 w-full rounded-full border border-border bg-field ps-12 pe-4 text-sm placeholder:text-muted focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-primary"
             />
@@ -90,10 +98,7 @@ export function TasksView({ projectId }: TasksViewProps) {
               label={t('toolbar.project')}
               value={filters.projectId === null ? '' : String(filters.projectId)}
               onChange={(event) =>
-                setFilters({
-                  ...filters,
-                  projectId: event.target.value ? Number(event.target.value) : null,
-                })
+                update({ project: event.target.value ? Number(event.target.value) : undefined })
               }
               className="h-11 rounded-full bg-surface"
             >
@@ -106,11 +111,11 @@ export function TasksView({ projectId }: TasksViewProps) {
             </SelectField>
           )}
           <Button
-            variant={filters.mineOnly ? 'primary' : 'outline'}
+            variant={mine ? 'primary' : 'outline'}
             size="sm"
             className="h-11"
-            aria-pressed={filters.mineOnly}
-            onClick={() => setFilters({ ...filters, mineOnly: !filters.mineOnly })}
+            aria-pressed={mine}
+            onClick={() => update({ mine: !mine })}
           >
             {t('toolbar.mine')}
           </Button>

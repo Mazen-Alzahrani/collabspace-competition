@@ -93,6 +93,21 @@ describe('TasksView', () => {
     expect(screen.getByText('Login screen')).toBeInTheDocument();
   });
 
+  it('reads the filters from the address and writes changes back to it', async () => {
+    useTaskServer();
+    const { router } = renderWithRouter(<TasksView />, { initialPath: '/?project=2&mine=true' });
+    await screen.findByText('Login screen');
+    expect(screen.queryByText('Create wireframes')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'My tasks' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'My tasks' }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ project: 2 }));
+    expect(await screen.findByText('Accessibility audit')).toBeInTheDocument();
+  });
+
   it('moves a task with the "Move to" select and tells the server', async () => {
     const { patches } = useTaskServer();
     renderWithRouter(<TasksView />);
