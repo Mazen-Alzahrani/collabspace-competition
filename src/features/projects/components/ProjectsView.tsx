@@ -3,11 +3,13 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHasAnyRole } from '@/features/auth';
+import { useUrlFilters } from '@/shared/lib/use-url-filters';
 import { buttonVariants, SearchIcon, SelectField } from '@/shared/ui';
 import { projectListQueryOptions } from '../api/projects.queries';
 import { PROJECTS_NS } from '../i18n';
 import { PROJECT_CREATOR_ROLES, PROJECT_STATUSES } from '../model/constants';
-import { applyListFilters, SORT_KEYS, type ListFilters, type SortKey } from '../model/list-view';
+import { applyListFilters, SORT_KEYS, type SortKey } from '../model/list-view';
+import { projectsListSearchSchema } from '../schemas/list-search.schema';
 import { ListPagination } from './ListPagination';
 import { LoadError, LoadingBlock } from './PageState';
 import { ProjectsTable } from './ProjectsTable';
@@ -20,11 +22,12 @@ export function ProjectsView() {
   const { t } = useTranslation(PROJECTS_NS);
   const { t: tc } = useTranslation();
   const canCreate = useHasAnyRole(PROJECT_CREATOR_ROLES);
-  const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState<ListFilters>({ query: '', status: '', sort: 'newest' });
+  const [{ page, q, status, sort }, update] = useUrlFilters(projectsListSearchSchema);
+  // The search box keeps its own text so typing never waits for the router; the URL follows.
+  const [text, setText] = useState(q);
   const { data, isPending, isError, error, refetch } = useQuery(projectListQueryOptions(page));
 
-  const visible = data ? applyListFilters(data.items, filters) : [];
+  const visible = data ? applyListFilters(data.items, { query: text, status, sort }) : [];
 
   let content;
   if (isPending) {
@@ -66,8 +69,11 @@ export function ProjectsView() {
           <SearchIcon className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-foreground" />
           <input
             type="search"
-            value={filters.query}
-            onChange={(event) => setFilters({ ...filters, query: event.target.value })}
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value);
+              update({ q: event.target.value });
+            }}
             placeholder={t('list.searchPlaceholder')}
             className="h-12 w-full rounded-full border border-border bg-surface ps-12 pe-4 text-sm placeholder:text-muted focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-primary"
           />
@@ -76,24 +82,27 @@ export function ProjectsView() {
           <SelectField
             hideLabel
             label={t('list.status')}
-            value={filters.status}
-            onChange={(event) => setFilters({ ...filters, status: event.target.value })}
+            value={status}
+            onChange={(event) => {
+              const next = event.target.value;
+              update({ status: PROJECT_STATUSES.find((value) => value === next) ?? '', page: 1 });
+            }}
             className="h-11 rounded-full bg-surface"
           >
             <option value="">{t('list.allStatuses')}</option>
-            {PROJECT_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {t(`status.${status}`)}
+            {PROJECT_STATUSES.map((option) => (
+              <option key={option} value={option}>
+                {t(`status.${option}`)}
               </option>
             ))}
           </SelectField>
           <SelectField
             hideLabel
             label={t('list.sort')}
-            value={filters.sort}
+            value={sort}
             onChange={(event) => {
               const next = event.target.value;
-              if (isSortKey(next)) setFilters({ ...filters, sort: next });
+              if (isSortKey(next)) update({ sort: next, page: 1 });
             }}
             className="h-11 rounded-full bg-surface"
           >
@@ -107,7 +116,13 @@ export function ProjectsView() {
       </div>
 
       {content}
-      {data && <ListPagination page={page} lastPage={data.lastPage} onPageChange={setPage} />}
+      {data && (
+        <ListPagination
+          page={page}
+          lastPage={data.lastPage}
+          onPageChange={(next) => update({ page: next })}
+        />
+      )}
     </div>
   );
 }

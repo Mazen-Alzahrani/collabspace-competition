@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -79,6 +79,25 @@ describe('ProjectsView', () => {
 
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search projects' }), 'zzz');
     expect(screen.getByText('No projects match your search.')).toBeInTheDocument();
+  });
+
+  it('reads the filters from the address and writes changes back to it', async () => {
+    respond(projectsResponse);
+    const { router } = renderWithRouter(<ProjectsView />, {
+      initialPath: '/?status=Completed&sort=name',
+    });
+    await screen.findByRole('table', { name: 'Projects' });
+    expect(screen.getAllByRole('rowheader').map((header) => header.textContent)).toEqual([
+      'SepetGo',
+    ]);
+    expect(screen.getByRole('combobox', { name: 'Filter by status' })).toHaveValue('Completed');
+
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Filter by status' }),
+      'All statuses',
+    );
+    await waitFor(() => expect(router.state.location.search).toEqual({ sort: 'name' }));
+    expect(screen.getAllByRole('rowheader')).toHaveLength(2);
   });
 
   it('pages through the list with the server page parameter', async () => {
