@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
 import {
   createRootRouteWithContext,
   createRoute,
@@ -8,6 +9,7 @@ import {
 import { loginSearchSchema, requireAuth, requireGuest } from '@/features/auth';
 import { dashboardQueryOptions } from '@/features/dashboard';
 import { projectListQueryOptions } from '@/features/projects';
+import { taskBoardQueryOptions } from '@/features/tasks';
 import { queryClient } from '@/shared/lib/query-client';
 import { RootLayout } from '@/routes/_layouts/RootLayout';
 import { NotFoundRoute } from '@/routes/NotFoundRoute';
@@ -120,13 +122,40 @@ const projectTeamsRoute = createRoute({
   ),
 });
 
+const projectTasksRoute = createRoute({
+  getParentRoute: () => projectLayoutRoute,
+  path: 'tasks',
+  component: lazyRouteComponent(
+    () => import('@/routes/projects/ProjectTasksRoute'),
+    'ProjectTasksRoute',
+  ),
+});
+
+const tasksRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'tasks',
+  loader: ({ context }) => {
+    void context.queryClient.prefetchQuery(taskBoardQueryOptions());
+  },
+  component: lazyRouteComponent(() => import('@/routes/tasks/TasksRoute'), 'TasksRoute'),
+});
+
+const newTaskRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'tasks/new',
+  validateSearch: z.object({ status: z.string().optional() }),
+  component: lazyRouteComponent(() => import('@/routes/tasks/NewTaskRoute'), 'NewTaskRoute'),
+});
+
 const routeTree = rootRoute.addChildren([
   guestLayout.addChildren([loginRoute, registerRoute, forgotPasswordRoute]),
   appLayout.addChildren([
     dashboardRoute,
     projectsRoute,
     newProjectRoute,
-    projectLayoutRoute.addChildren([projectOverviewRoute, projectTeamsRoute]),
+    projectLayoutRoute.addChildren([projectOverviewRoute, projectTasksRoute, projectTeamsRoute]),
+    tasksRoute,
+    newTaskRoute,
   ]),
 ]);
 

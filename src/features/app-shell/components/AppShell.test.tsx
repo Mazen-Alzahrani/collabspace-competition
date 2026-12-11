@@ -88,8 +88,8 @@ describe('AppShell', () => {
     const dashboard = await screen.findByRole('link', { name: 'Dashboard' });
     expect(nav).toContainElement(dashboard);
     expect(dashboard).toHaveAttribute('aria-current', 'page');
-    expect(screen.queryByRole('link', { name: /Tasks/ })).not.toBeInTheDocument();
-    expect(screen.getByText('Tasks').closest('[aria-disabled="true"]')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Chats/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Chats').closest('[aria-disabled="true"]')).toBeInTheDocument();
   });
 
   it('moves focus to the main area after navigating, but not on first load', async () => {

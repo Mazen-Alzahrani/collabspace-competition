@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ProgressBar } from '@/shared/ui';
 import type { ProjectListItem } from '../api/projects.schemas';
 import { PROJECTS_NS } from '../i18n';
-import { formatDay } from '../model/format';
+import { formatDay } from '@/shared/lib/dates';
 import { PriorityBadge, StatusBadge } from './Badges';
 
 const head = 'px-4 py-3 text-start text-sm font-semibold text-muted';

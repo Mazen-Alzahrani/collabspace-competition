@@ -56,7 +56,7 @@ describe('project detail', () => {
     expect(within(members).getByText('Team Lead')).toBeInTheDocument();
   });
 
-  it('marks the tabs that are not built yet as disabled', async () => {
+  it('links the built tabs and leaves Files disabled', async () => {
     respond();
     renderWithRouter(
       <ProjectShell projectId={1}>
@@ -72,7 +72,10 @@ describe('project detail', () => {
       'href',
       '/projects/1/teams',
     );
-    expect(within(tabs).queryByRole('link', { name: /Tasks/ })).not.toBeInTheDocument();
+    expect(within(tabs).getByRole('link', { name: 'Tasks' })).toHaveAttribute(
+      'href',
+      '/projects/1/tasks',
+    );
     expect(within(tabs).queryByRole('link', { name: /Files/ })).not.toBeInTheDocument();
   });
 

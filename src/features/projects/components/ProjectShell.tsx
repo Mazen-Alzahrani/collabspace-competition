@@ -7,7 +7,8 @@ import { buttonVariants, ProgressBar } from '@/shared/ui';
 import { projectDetailQueryOptions } from '../api/projects.queries';
 import type { ProjectDetail } from '../api/projects.schemas';
 import { PROJECTS_NS } from '../i18n';
-import { elapsedPercent, formatDay } from '../model/format';
+import { formatDay } from '@/shared/lib/dates';
+import { elapsedPercent } from '../model/format';
 import { LoadError, LoadingBlock } from './PageState';
 
 const tab = 'block border-b-2 px-5 py-3 text-base whitespace-nowrap transition-colors';
@@ -65,13 +66,14 @@ function Tabs({ projectId }: { projectId: number }) {
           </Link>
         </li>
         <li>
-          <span
-            aria-disabled="true"
-            className={cn(tab, 'cursor-not-allowed border-transparent text-muted')}
+          <Link
+            to="/projects/$projectId/tasks"
+            params={params}
+            className={cn(tab, idle)}
+            activeProps={{ className: cn(tab, active) }}
           >
             {t('detail.tabs.tasks')}
-            <span className="sr-only"> {t('detail.tabs.comingSoon')}</span>
-          </span>
+          </Link>
         </li>
         <li>
           <Link

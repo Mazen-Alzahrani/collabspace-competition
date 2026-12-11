@@ -12,7 +12,7 @@ interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'dashboard', to: '/', exact: true },
   { id: 'projects', to: '/projects' },
-  { id: 'tasks' },
+  { id: 'tasks', to: '/tasks' },
   { id: 'chats' },
   { id: 'meetings' },
   { id: 'reports' },

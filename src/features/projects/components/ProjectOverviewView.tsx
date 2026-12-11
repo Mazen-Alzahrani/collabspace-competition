@@ -4,7 +4,7 @@ import { Avatar, ProgressBar } from '@/shared/ui';
 import { projectDetailQueryOptions } from '../api/projects.queries';
 import type { ProjectDetail } from '../api/projects.schemas';
 import { PROJECTS_NS } from '../i18n';
-import { formatDay } from '../model/format';
+import { formatDay } from '@/shared/lib/dates';
 import { PriorityBadge, StatusBadge } from './Badges';
 import { Card } from './Card';
 
