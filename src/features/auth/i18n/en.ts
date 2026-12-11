@@ -76,4 +76,21 @@ export const en = {
   session: {
     logout: 'Sign out',
   },
+  demo: {
+    title: 'Try the demo',
+    intro:
+      'This public demo runs on sample data stored in your browser, so you can explore every screen. Nothing is sent to a server.',
+    accounts: {
+      admin: 'Full access: creates projects and tasks.',
+      manager: 'Creates projects and tasks.',
+      member: 'Can move tasks; creating a project is refused, like on the real server.',
+    },
+    fill: 'Use',
+    fillAs: 'Fill in the {{role}} account',
+    password: 'Password for every demo account:',
+    signUp: 'You can also sign up with your own details: new accounts are Team Members.',
+    realApi:
+      'The app is also wired to the real CollabSpace API (sign-in, dashboard, projects and tasks). The live server lets only Administrators and Project Managers create projects, and our test account is a Team Member, so this demo shows every screen with sample data.',
+    reset: 'Reset demo data',
+  },
 } as const;

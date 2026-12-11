@@ -11,3 +11,4 @@ test-results
 # Personal learning notes (not part of the project)
 learn/
 *.tsbuildinfo
+dist-e2e

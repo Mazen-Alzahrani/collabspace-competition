@@ -1,0 +1,126 @@
+import { getDb } from './db';
+import type { MockDb, MockProject, MockTask, MockUser } from './types';
+
+/** Builders that turn the demo db into the API's snake_case response shapes. */
+
+export const userDto = (user: MockUser) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  job_title: user.jobTitle,
+  avatar_url: null,
+  available_status: 'available',
+  roles: [user.role],
+  current_project: null,
+});
+
+const person = (user: MockUser | undefined) =>
+  user ? { id: user.id, name: user.name, avatar_url: null } : null;
+
+export const findUser = (db: MockDb, id: number | null) =>
+  db.users.find((user) => user.id === id);
+
+export function taskDto(task: MockTask) {
+  const db = getDb();
+  const project = db.projects.find((candidate) => candidate.id === task.projectId);
+  return {
+    id: task.id,
+    name: task.name,
+    description: task.description,
+    project_id: task.projectId,
+    project: project ? { id: project.id, name: project.name } : null,
+    assigned_to: task.assigneeId,
+    assignee: person(findUser(db, task.assigneeId)),
+    priority: task.priority,
+    status: task.status,
+    status_label: task.status,
+    due_date: task.dueDate,
+    attachments_count: 0,
+  };
+}
+
+export const tasksOf = (project: MockProject) =>
+  getDb().tasks.filter((task) => task.projectId === project.id);
+
+export function progressOf(project: MockProject): number {
+  const tasks = tasksOf(project);
+  if (tasks.length === 0) return 0;
+  return Math.round(
+    (tasks.filter((task) => task.status === 'Completed').length / tasks.length) * 100,
+  );
+}
+
+export const projectListItem = (project: MockProject) => ({
+  id: project.id,
+  name: project.name,
+  description: project.description,
+  start_date: project.startDate,
+  deadline: project.deadline,
+  priority: project.priority,
+  status: project.status,
+  progress_percentage: progressOf(project),
+  created_by: project.createdBy,
+  created_at: project.createdAt,
+  updated_at: project.createdAt,
+});
+
+const percent = (part: number, total: number) => (total === 0 ? 0 : Math.round((part / total) * 100));
+
+export function projectDetail(project: MockProject) {
+  const db = getDb();
+  const tasks = tasksOf(project);
+  const count = (status: string) => tasks.filter((task) => task.status === status).length;
+  const total = tasks.length;
+  const start = new Date(project.startDate).getTime();
+  const end = new Date(project.deadline).getTime();
+  const daysRemaining = Math.ceil((end - Date.now()) / 86_400_000);
+  const creator = findUser(db, project.createdBy);
+  return {
+    ...projectListItem(project),
+    due_date_indicator: {
+      start_date: project.startDate.slice(0, 10),
+      deadline: project.deadline.slice(0, 10),
+      total_days: Math.max(1, Math.round((end - start) / 86_400_000)),
+      days_remaining: Math.max(0, daysRemaining),
+      is_overdue: daysRemaining < 0 && project.status !== 'Completed',
+    },
+    tasks_statistics: {
+      total,
+      pending: count('Pending'),
+      in_progress: count('In Progress'),
+      in_review: count('In Review'),
+      completed: count('Completed'),
+      completion_rate: percent(count('Completed'), total),
+      pending_percentage: percent(count('Pending'), total),
+      in_progress_percentage: percent(count('In Progress'), total),
+      in_review_percentage: percent(count('In Review'), total),
+      completed_percentage: percent(count('Completed'), total),
+    },
+    counts: {
+      files: db.files.length,
+      meetings: db.meetings.length,
+      messages: 9,
+      teams: String(project.teamIds.length),
+      direct_members: project.memberIds.length,
+    },
+    teams: db.teams
+      .filter((team) => project.teamIds.includes(team.id))
+      .map((team) => ({ id: team.id, name: team.name })),
+    direct_members: project.memberIds.flatMap((id) => {
+      const user = findUser(db, id);
+      return user
+        ? [
+            {
+              id: user.id,
+              name: user.name,
+              email: user.email,
+              avatar_url: null,
+              job_title: user.jobTitle,
+              role: 'Contributor',
+            },
+          ]
+        : [];
+    }),
+    creator: creator ? { id: creator.id, name: creator.name, email: creator.email } : null,
+  };
+}

@@ -1,0 +1,254 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { DEMO_OTP, DEMO_PASSWORD } from '@/shared/config/demo';
+import { server } from '@/test/msw/server';
+import { DEMO_ERROR_KEY, latency } from './api';
+import { resetDb } from './db';
+import { handlers } from './handlers';
+
+const API = 'http://localhost/api/v1';
+
+// Test helper only: response bodies are checked field by field, so a loose type is fine here.
+// oxlint-disable-next-line typescript/no-explicit-any
+type Json = Record<string, any>;
+
+interface CallInit extends Omit<RequestInit, 'body'> {
+  token?: string;
+  body?: unknown;
+}
+
+async function call(path: string, init: CallInit = {}) {
+  const { token, body, ...rest } = init;
+  const response = await fetch(`${API}${path}`, {
+    ...rest,
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    ...(body !== undefined && { body: JSON.stringify(body) }),
+  });
+  return { status: response.status, json: (await response.json()) as Json };
+}
+
+async function login(email: string): Promise<string> {
+  const { json } = await call('/auth/login', {
+    method: 'POST',
+    body: { email, password: DEMO_PASSWORD },
+  });
+  return json['data'].token as string;
+}
+
+beforeEach(() => {
+  latency.ms = 0;
+  resetDb();
+  server.use(...handlers);
+});
+
+describe('demo auth', () => {
+  it('signs in a seeded account and returns its role', async () => {
+    const { status, json } = await call('/auth/login', {
+      method: 'POST',
+      body: { email: 'pm@demo.com', password: DEMO_PASSWORD },
+    });
+    expect(status).toBe(200);
+    expect(json['data'].user.roles).toEqual(['Project Manager']);
+    expect(json['data'].token_type).toBe('Bearer');
+  });
+
+  it('rejects wrong credentials with a field error', async () => {
+    const { status, json } = await call('/auth/login', {
+      method: 'POST',
+      body: { email: 'pm@demo.com', password: 'nope' },
+    });
+    expect(status).toBe(422);
+    expect(json['errors'].email).toHaveLength(1);
+  });
+
+  it('sign-up creates a Team Member who can then sign in', async () => {
+    const created = await call('/auth/register', {
+      method: 'POST',
+      body: {
+        name: 'New Person',
+        email: 'new@example.com',
+        password: 'password1',
+        password_confirmation: 'password1',
+      },
+    });
+    expect(created.status).toBe(201);
+    expect(created.json['data'].user.roles).toEqual(['Team Member']);
+
+    const again = await call('/auth/login', {
+      method: 'POST',
+      body: { email: 'NEW@example.com', password: 'password1' },
+    });
+    expect(again.status).toBe(200);
+  });
+
+  it('refuses a duplicate email and a mismatched confirmation', async () => {
+    const duplicate = await call('/auth/register', {
+      method: 'POST',
+      body: {
+        name: 'Dup',
+        email: 'admin@demo.com',
+        password: 'password1',
+        password_confirmation: 'password1',
+      },
+    });
+    expect(duplicate.status).toBe(422);
+    const mismatch = await call('/auth/register', {
+      method: 'POST',
+      body: {
+        name: 'Mis',
+        email: 'mis@example.com',
+        password: 'password1',
+        password_confirmation: 'other-pass',
+      },
+    });
+    expect(mismatch.json['errors'].password).toHaveLength(1);
+  });
+
+  it('answers 401 without a token', async () => {
+    expect((await call('/auth/me')).status).toBe(401);
+  });
+
+  it('resets a password with the demo code', async () => {
+    const bad = await call('/auth/verify-reset-otp', {
+      method: 'POST',
+      body: { email: 'pm@demo.com', otp: '000000' },
+    });
+    expect(bad.status).toBe(422);
+    const good = await call('/auth/reset-password', {
+      method: 'POST',
+      body: {
+        email: 'pm@demo.com',
+        otp: DEMO_OTP,
+        password: 'brandnew1',
+        password_confirmation: 'brandnew1',
+      },
+    });
+    expect(good.status).toBe(200);
+    const signedIn = await call('/auth/login', {
+      method: 'POST',
+      body: { email: 'pm@demo.com', password: 'brandnew1' },
+    });
+    expect(signedIn.status).toBe(200);
+  });
+});
+
+describe('demo projects', () => {
+  it('lists projects in two pages', async () => {
+    const token = await login('member@demo.com');
+    const first = await call('/projects?page=1', { token });
+    const second = await call('/projects?page=2', { token });
+    expect(first.json['data'].meta.last_page).toBe(2);
+    expect(first.json['data'].data).toHaveLength(6);
+    expect(second.json['data'].data).toHaveLength(2);
+  });
+
+  it('refuses project creation for a Team Member like the real server', async () => {
+    const token = await login('member@demo.com');
+    const { status } = await call('/projects', {
+      method: 'POST',
+      token,
+      body: { name: 'X', start_date: '2026-12-01T00:00:00', deadline: '2026-12-31T23:59:59' },
+    });
+    expect(status).toBe(403);
+  });
+
+  it('lets a Project Manager create a project that shows up in the list', async () => {
+    const token = await login('pm@demo.com');
+    const created = await call('/projects', {
+      method: 'POST',
+      token,
+      body: {
+        name: 'Fresh Project',
+        start_date: '2026-12-01T00:00:00',
+        deadline: '2026-12-31T23:59:59',
+        priority: 'High',
+        status: 'Pending',
+      },
+    });
+    expect(created.status).toBe(201);
+    const list = await call('/projects?page=1', { token });
+    expect(list.json['data'].data[0].name).toBe('Fresh Project');
+    expect(list.json['data'].meta.total).toBe(9);
+  });
+
+  it('validates required fields and the date order', async () => {
+    const token = await login('pm@demo.com');
+    const missing = await call('/projects', { method: 'POST', token, body: {} });
+    expect(missing.status).toBe(422);
+    expect(Object.keys(missing.json['errors'])).toContain('name');
+    const backwards = await call('/projects', {
+      method: 'POST',
+      token,
+      body: { name: 'B', start_date: '2026-12-31T00:00:00', deadline: '2026-12-01T00:00:00' },
+    });
+    expect(backwards.json['errors'].deadline).toHaveLength(1);
+  });
+
+  it('serves detail and team progress for a project', async () => {
+    const token = await login('member@demo.com');
+    const detail = await call('/projects/1', { token });
+    expect(detail.json['data'].tasks_statistics.total).toBeGreaterThan(0);
+    const teams = await call('/projects/1/teams', { token });
+    expect(teams.json['data'].length).toBeGreaterThan(0);
+    expect((await call('/projects/999', { token })).status).toBe(404);
+  });
+});
+
+describe('demo tasks', () => {
+  it('lists tasks across pages and persists a status move', async () => {
+    const token = await login('member@demo.com');
+    const page1 = await call('/tasks?page=1', { token });
+    expect(page1.json['data'].meta.last_page).toBeGreaterThan(1);
+    const target = page1.json['data'].data[0];
+    const next = target.status === 'Completed' ? 'Pending' : 'Completed';
+    const moved = await call(`/tasks/${target.id}/status`, {
+      method: 'PATCH',
+      token,
+      body: { status: next },
+    });
+    expect(moved.status).toBe(200);
+    const after = await call('/tasks?page=1', { token });
+    expect(after.json['data'].data[0].status).toBe(next);
+    const invalid = await call(`/tasks/${target.id}/status`, {
+      method: 'PATCH',
+      token,
+      body: { status: 'Nope' },
+    });
+    expect(invalid.status).toBe(422);
+  });
+
+  it('creates a task in an existing project only', async () => {
+    const token = await login('member@demo.com');
+    const ok = await call('/tasks', {
+      method: 'POST',
+      token,
+      body: { name: 'New task', project_id: 1, priority: 'Low', status: 'Pending' },
+    });
+    expect(ok.status).toBe(201);
+    const bad = await call('/tasks', { method: 'POST', token, body: { name: 'Orphan', project_id: 999 } });
+    expect(bad.status).toBe(422);
+  });
+});
+
+describe('demo dashboard', () => {
+  it('summarises the db for every period', async () => {
+    const token = await login('member@demo.com');
+    for (const period of ['year', '6_months', '3_months', '30_days', '7_days']) {
+      const { status, json } = await call(`/dashboard?period=${period}`, { token });
+      expect(status).toBe(200);
+      expect(json['data'].overview.tasks.total).toBeGreaterThan(0);
+      expect(json['data'].project_overview.data.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('can simulate a server error through the demo switch', async () => {
+    const token = await login('member@demo.com');
+    window.localStorage.setItem(DEMO_ERROR_KEY, '500');
+    expect((await call('/dashboard', { token })).status).toBe(500);
+    window.localStorage.removeItem(DEMO_ERROR_KEY);
+    expect((await call('/dashboard', { token })).status).toBe(200);
+  });
+});

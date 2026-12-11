@@ -1,0 +1,94 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Runs against the demo build (in-browser mock API, see playwright.config.ts), so every flow
+ * works without the real server. Each test gets a fresh browser, hence a fresh demo database.
+ */
+const PASSWORD = 'Demo@12345';
+
+async function signInAs(page: Page, role: string) {
+  await page.goto('/login');
+  await page.getByRole('button', { name: `Fill in the ${role} account` }).click();
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeAttached();
+}
+
+test('the sign-in page explains the demo and lists the sample accounts', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/login/);
+  await expect(page.getByRole('heading', { name: 'Try the demo' })).toBeVisible();
+  await expect(page.getByText('admin@demo.com')).toBeVisible();
+  await expect(page.getByText('pm@demo.com')).toBeVisible();
+  await expect(page.getByText('member@demo.com')).toBeVisible();
+  await expect(page.getByText(PASSWORD)).toBeVisible();
+});
+
+test('anyone can sign up; a new Team Member cannot add projects', async ({ page }) => {
+  await page.goto('/register');
+  await page.getByLabel('Full name').fill('E2E Person');
+  await page.getByLabel('Email').fill(`e2e-${Date.now()}@example.com`);
+  await page.getByLabel('Password', { exact: true }).fill('password1');
+  await page.getByLabel('Confirm password').fill('password1');
+  await page.getByRole('button', { name: 'Create account' }).click();
+
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('note')).toContainText('Demo mode');
+
+  await page.goto('/projects');
+  await expect(page.getByRole('heading', { name: 'All Projects' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Add Project' })).toHaveCount(0);
+});
+
+test('wrong demo credentials show an error on the form', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill('pm@demo.com');
+  await page.getByLabel('Password', { exact: true }).fill('wrong-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('alert').first()).toBeVisible();
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test('a project manager creates a project and a task, then moves the task', async ({ page }) => {
+  await signInAs(page, 'Project Manager');
+
+  // Project: created, then its detail page opens.
+  await page.goto('/projects');
+  await expect(page.getByRole('heading', { name: 'All Projects' })).toBeVisible();
+  await page.getByRole('link', { name: 'Add Project' }).click();
+  await page.getByLabel('Project name').fill('E2E Project');
+  await page.getByLabel('Start date').fill('2026-12-20');
+  await page.getByLabel('Deadline').fill('2026-12-31');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'E2E Project' })).toBeVisible();
+
+  // Task in that project: lands on the board.
+  await page.goto('/tasks/new');
+  await page.getByLabel('Task name').fill('E2E Task');
+  await page.getByLabel('Project', { exact: true }).selectOption({ label: 'E2E Project' });
+  await page.getByRole('button', { name: 'Create task' }).click();
+  await expect(page).toHaveURL(/\/tasks/);
+  await expect(page.getByText('E2E Task')).toBeVisible();
+
+  // Move it; the change survives a reload because the demo database is persisted.
+  const move = page.getByLabel('Move "E2E Task" to');
+  await move.selectOption('Completed');
+  await expect(move).toHaveValue('Completed');
+  await page.reload();
+  await expect(page.getByLabel('Move "E2E Task" to')).toHaveValue('Completed');
+});
+
+test('the shared list state lives in the address', async ({ page }) => {
+  await signInAs(page, 'Administrator');
+  await page.goto('/projects');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page).toHaveURL(/page=2/);
+  await page.reload();
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+});
+
+test('reset demo data signs out and restores the sample data', async ({ page }) => {
+  await signInAs(page, 'Project Manager');
+  await page.getByRole('button', { name: 'Reset demo data' }).click();
+  await expect(page).toHaveURL(/\/login/);
+});

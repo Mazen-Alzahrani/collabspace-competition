@@ -1,13 +1,16 @@
 import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 const API_TARGET = 'https://collabspace.huma-volve.com';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
   resolve: { tsconfigPaths: true },
+  // Compile-time switch: when false, the whole mock layer (msw included) is dropped from the bundle.
+  define: { __MOCK__: JSON.stringify(loadEnv(mode, process.cwd(), 'VITE_')['VITE_MOCK'] === 'true') },
   build: { sourcemap: 'hidden', target: 'es2022' },
   server: {
     port: 5173,
@@ -26,4 +29,4 @@ export default defineConfig({
       exclude: ['src/test/**', 'src/**/*.test.*'],
     },
   },
-});
+}));

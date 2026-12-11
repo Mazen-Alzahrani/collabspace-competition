@@ -24,6 +24,23 @@ pnpm dev                 # http://localhost:5173  (يمرّر /api إلى collab
 | `pnpm verify`       | كل الفحوصات بالتسلسل (typecheck→lint→format→test→build→knip) |
 | `pnpm verify:full`  | `verify` + Playwright e2e                                    |
 
+## وضع الديمو (بيانات تجريبية)
+
+الديمو يشغّل واجهة API وهمية داخل المتصفح (MSW)، فيمكن تجربة كل الشاشات والأدوار بدون السيرفر الحقيقي.
+
+```bash
+pnpm dev:mock   # محليًا، ثم افتح /login
+```
+
+- **حسابات جاهزة** (كلها بكلمة السر `Demo@12345`): `admin@demo.com` (Administrator)، `pm@demo.com` (Project Manager)، `member@demo.com` (Team Member). تظهر كلها في صفحة الدخول بضغطة.
+- **التسجيل يعمل:** الحساب الجديد Team Member، و"نسيت كلمة السر" يقبل الرمز `123456`.
+- **الأدوار مثل السيرفر الحقيقي:** إنشاء مشروع للـ Administrator وProject Manager فقط (غيرهم 403).
+- **البيانات تُحفظ في المتصفح** (إضافة مشروع/مهمة، نقل مهمة). الزر "Reset demo data" في الشريط العلوي يرجّعها للأصل.
+- **لاختبار حالات الخطأ:** `localStorage.setItem('collabspace.demo-error', '500')` ثم أعد تحميل الصفحة (`removeItem` لإيقافه).
+- الكود كله في `src/mocks` ويُحذف من أي بناء عادي (`__MOCK__` = false). لنشر نسخة ديمو: ضع `VITE_MOCK=true` وقت البناء.
+
+الديمو يثبت أن الواجهة تعمل ببيانات واقعية الشكل، لكن أشكال الردود مبنية من توثيق OpenAPI وليست دليلًا على ما يرجعه السيرفر الحقيقي (انظر "حدود معروفة").
+
 ## ما المبني
 
 | الصفحة                                                    | المسار                                      | الحالة                                            |
@@ -64,7 +81,7 @@ src/
 
 ```bash
 pnpm verify        # typecheck, lint, format, test, build, knip
-pnpm verify:full   # + Playwright e2e (pnpm exec playwright install chromium أول مرة)
+pnpm verify:full   # + Playwright e2e على نسخة الديمو (pnpm exec playwright install chromium أول مرة)
 ```
 
 القرارات: `docs/adr/`.

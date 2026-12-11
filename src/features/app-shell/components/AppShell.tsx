@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useFocusOnNavigation } from '../hooks/use-focus-on-navigation';
 import { SHELL_NS } from '../i18n';
 import { AppHeader } from './AppHeader';
+import { DemoBanner } from './DemoBanner';
 
 /** Signed-in frame: skip link, top bar and the main landmark that receives focus on navigation. */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -22,6 +23,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {t('skipToContent')}
       </a>
+      {__MOCK__ && <DemoBanner />}
       <AppHeader />
       <main
         id="main"

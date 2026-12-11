@@ -8,6 +8,7 @@ import { useLogin } from '../api/auth.mutations';
 import { useAuthFormText } from '../hooks/use-auth-form-text';
 import { loginFormSchema, type LoginFormValues } from '../schemas/auth-forms.schema';
 import { AuthCardHeader } from './AuthCardHeader';
+import { DemoAccessPanel } from './DemoAccessPanel';
 
 interface LoginFormProps {
   onSuccess: () => void;
@@ -21,6 +22,7 @@ export function LoginForm({ onSuccess, showResetNotice = false }: LoginFormProps
     register,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
@@ -76,6 +78,14 @@ export function LoginForm({ onSuccess, showResetNotice = false }: LoginFormProps
           {t('login.submit')}
         </Button>
       </form>
+      {__MOCK__ && (
+        <DemoAccessPanel
+          onFill={(email, password) => {
+            setValue('email', email, { shouldValidate: true });
+            setValue('password', password, { shouldValidate: true });
+          }}
+        />
+      )}
       <p className="text-center text-sm text-muted">
         {t('login.noAccount')}{' '}
         <Link to="/register" className="font-medium text-primary hover:underline">

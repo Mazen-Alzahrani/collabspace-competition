@@ -1,0 +1,81 @@
+/** Plain data model of the demo database (the mock "server"). Not the API shapes: see dto.ts. */
+export type Role = 'Administrator' | 'Project Manager' | 'Team Member';
+export type ProjectStatus = 'Pending' | 'In Progress' | 'On Hold' | 'Completed' | 'Cancelled';
+export type Priority = 'Low' | 'Medium' | 'High' | 'Critical';
+export type TaskStatus = 'Pending' | 'In Progress' | 'In Review' | 'Completed';
+
+export interface MockUser {
+  id: number;
+  name: string;
+  email: string;
+  password: string;
+  jobTitle: string;
+  role: Role;
+}
+
+export interface MockProject {
+  id: number;
+  name: string;
+  description: string | null;
+  status: ProjectStatus;
+  priority: Priority;
+  /** ISO date-time */
+  startDate: string;
+  /** ISO date-time */
+  deadline: string;
+  createdBy: number;
+  createdAt: string;
+  teamIds: number[];
+  memberIds: number[];
+}
+
+export interface MockTask {
+  id: number;
+  name: string;
+  description: string | null;
+  projectId: number;
+  assigneeId: number | null;
+  priority: Priority;
+  status: TaskStatus;
+  /** yyyy-mm-dd or null */
+  dueDate: string | null;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+interface MockTeam {
+  id: number;
+  name: string;
+  description: string;
+  memberIds: number[];
+}
+
+interface MockMeeting {
+  id: number;
+  title: string;
+  /** yyyy-mm-dd */
+  date: string;
+  startTime: string;
+  endTime: string;
+  participantIds: number[];
+}
+
+interface MockFile {
+  id: number;
+  name: string;
+  mimeType: string;
+  sizeLabel: string;
+  uploadedBy: number;
+  createdAt: string;
+}
+
+export interface MockDb {
+  version: number;
+  users: MockUser[];
+  projects: MockProject[];
+  tasks: MockTask[];
+  teams: MockTeam[];
+  meetings: MockMeeting[];
+  files: MockFile[];
+  nextIds: { user: number; project: number; task: number };
+}
