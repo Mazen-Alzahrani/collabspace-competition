@@ -76,6 +76,17 @@ test('a project manager creates a project and a task, then moves the task', asyn
   const move = page.getByLabel('Move "E2E Task" to');
   await move.selectOption('Completed');
   await expect(move).toHaveValue('Completed');
+  // The select changes at once (optimistic update); wait until the mock has really saved the move.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const db: { tasks?: { name: string; status: string }[] } = JSON.parse(
+          window.localStorage.getItem('collabspace.demo-db') ?? '{}',
+        );
+        return db.tasks?.find((task) => task.name === 'E2E Task')?.status;
+      }),
+    )
+    .toBe('Completed');
   await page.reload();
   await expect(page.getByLabel('Move "E2E Task" to')).toHaveValue('Completed');
 });
