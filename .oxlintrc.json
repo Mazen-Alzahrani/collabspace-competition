@@ -8,7 +8,7 @@
     "browser": true,
     "es2022": true
   },
-  "ignorePatterns": ["dist", "coverage", "playwright-report", "node_modules"],
+  "ignorePatterns": ["dist", "coverage", "playwright-report", "node_modules", "public", "dist-e2e"],
   "rules": {
     "no-console": [
       "warn",
@@ -68,6 +68,22 @@
               {
                 "regex": "^@/features/[^/]+/.+",
                 "message": "Import another feature only through its index.ts (@/features/<name>)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/mocks/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@/(features|routes|app)(/|$)",
+                "message": "The demo mock layer may only depend on shared."
               }
             ]
           }

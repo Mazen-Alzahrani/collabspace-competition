@@ -8,6 +8,12 @@ import './styles/global.css';
 
 setupSession();
 
+// Demo builds answer /api from an in-browser mock; dropped from every other build (vite.config.ts).
+if (__MOCK__) {
+  const { startDemoApi } = await import('@/mocks/browser');
+  await startDemoApi();
+}
+
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element #root not found');
 

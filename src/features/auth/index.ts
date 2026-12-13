@@ -4,6 +4,7 @@ export { AUTH_NS } from './i18n';
 export { ForgotPasswordFlow } from './components/ForgotPasswordFlow';
 export { LoginForm } from './components/LoginForm';
 export { LogoutButton } from './components/LogoutButton';
+export { ResetDemoButton } from './components/ResetDemoButton';
 export { RegisterForm } from './components/RegisterForm';
 export { useCurrentUser } from './hooks/use-current-user';
 export { useHasAnyRole } from './hooks/use-has-any-role';
