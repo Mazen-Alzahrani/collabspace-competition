@@ -75,7 +75,8 @@ function chart(db: MockDb, period: string, now: Date) {
   }));
 }
 
-const percent = (part: number, total: number) => (total === 0 ? 0 : Math.round((part / total) * 100));
+const percent = (part: number, total: number) =>
+  total === 0 ? 0 : Math.round((part / total) * 100);
 const section = (items: unknown[], total = items.length, perPage = 5) => ({
   items,
   pagination: { current_page: 1, per_page: perPage, total },
@@ -101,7 +102,9 @@ export const dashboardHandlers = [
     const total = db.tasks.length;
     const overdue = db.tasks.filter(
       (task) =>
-        task.status !== 'Completed' && task.dueDate !== null && new Date(task.dueDate).getTime() < today,
+        task.status !== 'Completed' &&
+        task.dueDate !== null &&
+        new Date(task.dueDate).getTime() < today,
     ).length;
 
     const active = db.projects.filter((project) => project.status === 'In Progress');

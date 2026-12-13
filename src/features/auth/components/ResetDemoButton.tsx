@@ -20,7 +20,11 @@ export function ResetDemoButton() {
   };
 
   return (
-    <button type="button" onClick={reset} className="underline underline-offset-2 hover:no-underline">
+    <button
+      type="button"
+      onClick={reset}
+      className="underline underline-offset-2 hover:no-underline"
+    >
       {t('demo.reset')}
     </button>
   );

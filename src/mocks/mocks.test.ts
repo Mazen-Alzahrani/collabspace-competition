@@ -228,7 +228,11 @@ describe('demo tasks', () => {
       body: { name: 'New task', project_id: 1, priority: 'Low', status: 'Pending' },
     });
     expect(ok.status).toBe(201);
-    const bad = await call('/tasks', { method: 'POST', token, body: { name: 'Orphan', project_id: 999 } });
+    const bad = await call('/tasks', {
+      method: 'POST',
+      token,
+      body: { name: 'Orphan', project_id: 999 },
+    });
     expect(bad.status).toBe(422);
   });
 });

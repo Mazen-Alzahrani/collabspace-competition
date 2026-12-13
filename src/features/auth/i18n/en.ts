@@ -79,7 +79,9 @@ export const en = {
   demo: {
     title: 'Try the demo',
     intro:
-      'This public demo runs on sample data stored in your browser, so you can explore every screen. Nothing is sent to a server.',
+      'This is a demo of CollabSpace. The production site is connected to the real CollabSpace API; this demo runs on sample data stored in your browser so you can explore every screen. Nothing is sent to a server.',
+    adminNote:
+      'Want to try the admin side? Creating a project needs a genuine administrator account on the live API, so use the Administrator or Project Manager access below to try it here.',
     accounts: {
       admin: 'Full access: creates projects and tasks.',
       manager: 'Creates projects and tasks.',
@@ -90,7 +92,8 @@ export const en = {
     password: 'Password for every demo account:',
     signUp: 'You can also sign up with your own details: new accounts are Team Members.',
     realApi:
-      'The app is also wired to the real CollabSpace API (sign-in, dashboard, projects and tasks). The live server lets only Administrators and Project Managers create projects, and our test account is a Team Member, so this demo shows every screen with sample data.',
+      'On the production site, sign-in, the dashboard, projects and tasks run against the live server, which lets only administrators and project managers create projects.',
+    productionLink: 'Open the production site',
     reset: 'Reset demo data',
   },
 } as const;

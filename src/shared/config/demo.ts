@@ -3,6 +3,9 @@
  * Kept in shared so both the mock layer and the UI (login panel, banner) can read it.
  * These credentials only exist inside the demo; they are public by design.
  */
+/** The real, production site (connected to the live API) that this demo points visitors back to. */
+export const PRODUCTION_URL = 'https://collabspace-competition.vercel.app';
+
 export const DEMO_PASSWORD = 'Demo@12345';
 export const DEMO_OTP = '123456';
 

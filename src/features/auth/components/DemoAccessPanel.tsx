@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '@/shared/config/demo';
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, PRODUCTION_URL } from '@/shared/config/demo';
 import { Button } from '@/shared/ui';
 import { AUTH_NS } from '../i18n';
 
@@ -19,6 +19,7 @@ export function DemoAccessPanel({ onFill }: DemoAccessPanelProps) {
         {t('demo.title')}
       </h2>
       <p>{t('demo.intro')}</p>
+      <p className="font-medium">{t('demo.adminNote')}</p>
       <ul className="flex flex-col gap-2">
         {DEMO_ACCOUNTS.map((account) => (
           <li
@@ -46,6 +47,14 @@ export function DemoAccessPanel({ onFill }: DemoAccessPanelProps) {
       </p>
       <p>{t('demo.signUp')}</p>
       <p className="text-xs text-muted">{t('demo.realApi')}</p>
+      <a
+        href={PRODUCTION_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-sm font-medium text-primary underline-offset-2 hover:underline"
+      >
+        {t('demo.productionLink')}
+      </a>
     </section>
   );
 }

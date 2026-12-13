@@ -27,7 +27,14 @@ const PEOPLE: readonly [string, string, string, Role][] = [
 
 const PROJECTS: readonly [string, string, ProjectStatus, Priority, number, number][] = [
   // name, description, status, priority, started N days ago, lasts N days
-  ['Atlas Redesign', 'Refresh the product look and the design system.', 'In Progress', 'High', 60, 120],
+  [
+    'Atlas Redesign',
+    'Refresh the product look and the design system.',
+    'In Progress',
+    'High',
+    60,
+    120,
+  ],
   ['Mobile App v2', 'Second major release of the mobile app.', 'In Progress', 'Critical', 45, 90],
   ['Customer Portal', 'Self-service portal for customers.', 'In Progress', 'Medium', 30, 100],
   ['Data Pipeline', 'Move reporting to a streaming pipeline.', 'On Hold', 'Medium', 80, 60],
@@ -131,14 +138,56 @@ export function createSeed(now: Date): MockDb {
       { id: 4, name: 'QA', description: 'Quality and release', memberIds: [5, 4] },
     ],
     meetings: [
-      { id: 1, title: 'Design Review', date: day(base + DAY), startTime: '14:00:00', endTime: '15:00:00', participantIds: [2, 3, 4, 5] },
-      { id: 2, title: 'Sprint Planning', date: day(base + 2 * DAY), startTime: '10:00:00', endTime: '11:00:00', participantIds: [2, 4, 6, 7] },
-      { id: 3, title: 'Release Sync', date: day(base + 4 * DAY), startTime: '16:30:00', endTime: '17:00:00', participantIds: [1, 2, 7] },
+      {
+        id: 1,
+        title: 'Design Review',
+        date: day(base + DAY),
+        startTime: '14:00:00',
+        endTime: '15:00:00',
+        participantIds: [2, 3, 4, 5],
+      },
+      {
+        id: 2,
+        title: 'Sprint Planning',
+        date: day(base + 2 * DAY),
+        startTime: '10:00:00',
+        endTime: '11:00:00',
+        participantIds: [2, 4, 6, 7],
+      },
+      {
+        id: 3,
+        title: 'Release Sync',
+        date: day(base + 4 * DAY),
+        startTime: '16:30:00',
+        endTime: '17:00:00',
+        participantIds: [1, 2, 7],
+      },
     ],
     files: [
-      { id: 1, name: 'UX_Research_Summary.pdf', mimeType: 'application/pdf', sizeLabel: '1.2 MB', uploadedBy: 3, createdAt: iso(base - DAY) },
-      { id: 2, name: 'Release_Checklist.xlsx', mimeType: 'application/vnd.ms-excel', sizeLabel: '86 KB', uploadedBy: 5, createdAt: iso(base - 2 * DAY) },
-      { id: 3, name: 'Brand_Guidelines.pdf', mimeType: 'application/pdf', sizeLabel: '4.8 MB', uploadedBy: 2, createdAt: iso(base - 5 * DAY) },
+      {
+        id: 1,
+        name: 'UX_Research_Summary.pdf',
+        mimeType: 'application/pdf',
+        sizeLabel: '1.2 MB',
+        uploadedBy: 3,
+        createdAt: iso(base - DAY),
+      },
+      {
+        id: 2,
+        name: 'Release_Checklist.xlsx',
+        mimeType: 'application/vnd.ms-excel',
+        sizeLabel: '86 KB',
+        uploadedBy: 5,
+        createdAt: iso(base - 2 * DAY),
+      },
+      {
+        id: 3,
+        name: 'Brand_Guidelines.pdf',
+        mimeType: 'application/pdf',
+        sizeLabel: '4.8 MB',
+        uploadedBy: 2,
+        createdAt: iso(base - 5 * DAY),
+      },
     ],
     nextIds: { user: users.length + 1, project: projects.length + 1, task: tasks.length + 1 },
   };

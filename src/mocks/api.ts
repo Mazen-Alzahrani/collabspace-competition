@@ -34,8 +34,7 @@ export function forcedError() {
 }
 
 type Parsed<S extends z.ZodType> =
-  | { ok: true; data: z.output<S> }
-  | { ok: false; response: Response };
+  { ok: true; data: z.output<S> } | { ok: false; response: Response };
 
 /** Validates a JSON body and answers like Laravel: 422 with `errors` keyed by field. */
 export async function readBody<S extends z.ZodType>(
@@ -69,9 +68,7 @@ export function authenticate(
   const header = request.headers.get('Authorization') ?? '';
   const id = Number(/^Bearer demo\.(\d+)$/.exec(header)?.[1]);
   const user = getDb().users.find((candidate) => candidate.id === id);
-  return user
-    ? { ok: true, user }
-    : { ok: false, response: fail(401, 'Unauthenticated.') };
+  return user ? { ok: true, user } : { ok: false, response: fail(401, 'Unauthenticated.') };
 }
 
 export const CREATOR_ROLES: readonly Role[] = ['Administrator', 'Project Manager'];

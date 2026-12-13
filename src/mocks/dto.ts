@@ -17,8 +17,7 @@ export const userDto = (user: MockUser) => ({
 const person = (user: MockUser | undefined) =>
   user ? { id: user.id, name: user.name, avatar_url: null } : null;
 
-export const findUser = (db: MockDb, id: number | null) =>
-  db.users.find((user) => user.id === id);
+export const findUser = (db: MockDb, id: number | null) => db.users.find((user) => user.id === id);
 
 export function taskDto(task: MockTask) {
   const db = getDb();
@@ -64,7 +63,8 @@ export const projectListItem = (project: MockProject) => ({
   updated_at: project.createdAt,
 });
 
-const percent = (part: number, total: number) => (total === 0 ? 0 : Math.round((part / total) * 100));
+const percent = (part: number, total: number) =>
+  total === 0 ? 0 : Math.round((part / total) * 100);
 
 export function projectDetail(project: MockProject) {
   const db = getDb();

@@ -8,7 +8,11 @@ import { userDto } from '../dto';
 const emailField = z.string().min(1, 'The email field is required.');
 const passwordRules = z.string().min(8, 'The password field must be at least 8 characters.');
 
-const loginBody = z.object({ email: emailField, password: z.string(), remember: z.boolean().optional() });
+const loginBody = z.object({
+  email: emailField,
+  password: z.string(),
+  remember: z.boolean().optional(),
+});
 const registerBody = z.object({
   name: z.string().min(1, 'The name field is required.'),
   email: z.email('The email field must be a valid email address.'),
@@ -52,7 +56,9 @@ export const authHandlers = [
     const db = getDb();
     const email = normalise(body.data.email);
     if (db.users.some((candidate) => candidate.email === email)) {
-      return fail(422, 'The given data was invalid.', { email: ['The email has already been taken.'] });
+      return fail(422, 'The given data was invalid.', {
+        email: ['The email has already been taken.'],
+      });
     }
     if (body.data.password !== body.data.password_confirmation) {
       return fail(422, 'The given data was invalid.', {
@@ -115,7 +121,9 @@ export const authHandlers = [
     const body = await readBody(request, resetBody);
     if (!body.ok) return body.response;
     if (body.data.otp !== DEMO_OTP) {
-      return fail(422, 'The given data was invalid.', { otp: ['The code is invalid or has expired.'] });
+      return fail(422, 'The given data was invalid.', {
+        otp: ['The code is invalid or has expired.'],
+      });
     }
     if (body.data.password !== body.data.password_confirmation) {
       return fail(422, 'The given data was invalid.', {
@@ -124,7 +132,9 @@ export const authHandlers = [
     }
     const user = getDb().users.find((candidate) => candidate.email === normalise(body.data.email));
     if (!user) {
-      return fail(422, 'The given data was invalid.', { email: ['We cannot find a user with that email.'] });
+      return fail(422, 'The given data was invalid.', {
+        email: ['We cannot find a user with that email.'],
+      });
     }
     user.password = body.data.password;
     saveDb();

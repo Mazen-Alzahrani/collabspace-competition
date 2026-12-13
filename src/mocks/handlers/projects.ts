@@ -27,7 +27,8 @@ const createBody = z.object({
   status: z.enum(STATUSES).optional(),
 });
 
-const idOf = (params: Record<string, string | readonly string[] | undefined>) => Number(params['id']);
+const idOf = (params: Record<string, string | readonly string[] | undefined>) =>
+  Number(params['id']);
 
 export const projectHandlers = [
   http.get(`${BASE}/projects`, async ({ request }) => {
@@ -46,7 +47,9 @@ export const projectHandlers = [
     const auth = authenticate(request);
     if (!auth.ok) return auth.response;
     const project = getDb().projects.find((candidate) => candidate.id === idOf(params));
-    return project ? ok(projectDetail(project), 'Project retrieved') : fail(404, 'Project not found.');
+    return project
+      ? ok(projectDetail(project), 'Project retrieved')
+      : fail(404, 'Project not found.');
   }),
 
   http.get(`${BASE}/projects/:id/teams`, async ({ request, params }) => {

@@ -3,7 +3,10 @@ import { handlers } from './handlers';
 
 /** The request behind an unhandled HTTP frame, if it is one. */
 function requestOf(data: unknown): Request | null {
-  return typeof data === 'object' && data !== null && 'request' in data && data.request instanceof Request
+  return typeof data === 'object' &&
+    data !== null &&
+    'request' in data &&
+    data.request instanceof Request
     ? data.request
     : null;
 }
