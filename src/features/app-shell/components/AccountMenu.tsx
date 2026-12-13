@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LogoutButton, useCurrentUser } from '@/features/auth';
@@ -73,6 +74,14 @@ export function AccountMenu() {
             </div>
           )}
           {isError && <p className="px-3 py-2 text-sm text-muted">{t('user.loadError')}</p>}
+          <Link
+            to="/profile"
+            onClick={() => setOpen(false)}
+            className="flex h-11 items-center gap-3 rounded-full px-3 text-sm hover:bg-field focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <UserIcon />
+            {t('account.profile')}
+          </Link>
           {/* Inert until notifications (GET /notifications) are built, like the bell on larger screens. */}
           <button
             type="button"

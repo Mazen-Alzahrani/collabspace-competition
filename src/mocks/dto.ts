@@ -8,11 +8,21 @@ export const userDto = (user: MockUser) => ({
   name: user.name,
   email: user.email,
   job_title: user.jobTitle,
-  avatar_url: null,
-  available_status: 'available',
+  avatar_url: user.avatarUrl,
+  available_status: user.availableStatus,
   roles: [user.role],
-  current_project: null,
+  current_project_id: user.currentProjectId,
+  current_project: currentProjectOf(user),
+  about: user.about,
+  phone: user.phone,
+  years_of_experience: user.yearsOfExperience,
+  created_at: user.createdAt,
 });
+
+function currentProjectOf(user: MockUser) {
+  const project = getDb().projects.find((candidate) => candidate.id === user.currentProjectId);
+  return project ? { id: project.id, name: project.name } : null;
+}
 
 const person = (user: MockUser | undefined) =>
   user ? { id: user.id, name: user.name, avatar_url: null } : null;

@@ -130,3 +130,19 @@ test('anyone schedules a meeting and finds it on the calendar and its page', asy
     'https://meet.example.com/e2e',
   );
 });
+
+test('a member edits their profile and sees it on the profile page', async ({ page }) => {
+  await signInAs(page, 'Team Member');
+  await page.getByRole('banner').locator('a[href="/profile"]').click();
+  await expect(page).toHaveURL('/profile');
+  await page.getByRole('link', { name: 'Edit profile' }).click();
+  await expect(page).toHaveURL('/profile/edit');
+
+  await page.getByLabel('Job Title').fill('Staff Engineer');
+  await page.getByLabel('About').fill('Edited in the e2e test.');
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  await expect(page).toHaveURL('/profile');
+  await expect(page.getByRole('main').getByText('Staff Engineer')).toBeVisible();
+  await expect(page.getByRole('main').getByText('Edited in the e2e test.')).toBeVisible();
+});

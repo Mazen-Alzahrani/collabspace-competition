@@ -12,7 +12,7 @@ export const ar = {
   },
   search: { label: 'بحث', placeholder: 'بحث' },
   notifications: { label: 'الإشعارات' },
-  account: { menu: 'قائمة الحساب' },
+  account: { menu: 'قائمة الحساب', profile: 'ملفي الشخصي' },
   user: { loadError: 'تعذّر تحميل ملفك الشخصي.' },
   demo: {
     banner:

@@ -10,7 +10,7 @@ import type {
   TaskStatus,
 } from './types';
 
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 const DAY = 86_400_000;
 
 const iso = (time: number) => new Date(time).toISOString();
@@ -124,6 +124,13 @@ export function createSeed(now: Date): MockDb {
     password: DEMO_PASSWORD,
     jobTitle,
     role,
+    about: `${jobTitle} on the CollabSpace demo team. Enjoys clear plans, small steps and shipping on time.`,
+    phone: null,
+    yearsOfExperience: 2 + index,
+    avatarUrl: null,
+    availableStatus: 'available' as const,
+    currentProjectId: index < 3 ? index + 1 : null,
+    createdAt: iso(base - (200 + index * 40) * DAY),
   }));
 
   const projects: MockProject[] = PROJECTS.map(

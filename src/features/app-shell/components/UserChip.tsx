@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { LogoutButton, useCurrentUser } from '@/features/auth';
 import { Avatar } from '@/shared/ui';
@@ -14,7 +15,10 @@ export function UserChip() {
       )}
       {isError && <p className="hidden text-sm text-muted sm:block">{t('user.loadError')}</p>}
       {data && (
-        <div className="flex items-center gap-3">
+        <Link
+          to="/profile"
+          className="flex items-center gap-3 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
           <div className="hidden text-end leading-tight sm:block">
             <p className="text-sm font-semibold">{data.user.name}</p>
             {data.user.jobTitle && (
@@ -22,7 +26,7 @@ export function UserChip() {
             )}
           </div>
           <Avatar name={data.user.name} src={data.user.avatarUrl} />
-        </div>
+        </Link>
       )}
       <LogoutButton />
     </div>

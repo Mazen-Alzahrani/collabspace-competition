@@ -11,6 +11,14 @@ export interface MockUser {
   password: string;
   jobTitle: string;
   role: Role;
+  about: string | null;
+  phone: string | null;
+  yearsOfExperience: number;
+  /** A small data URL: the demo keeps uploads in the browser's storage. */
+  avatarUrl: string | null;
+  availableStatus: 'available' | 'busy' | 'away' | 'offline';
+  currentProjectId: number | null;
+  createdAt: string;
 }
 
 export interface MockProject {

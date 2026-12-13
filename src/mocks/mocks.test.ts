@@ -344,3 +344,113 @@ describe('demo meetings', () => {
     expect((await call('/meetings')).status).toBe(401);
   });
 });
+
+async function submitProfile(
+  token: string,
+  fields: Record<string, string | File>,
+  method = 'POST',
+) {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(fields)) form.set(key, value);
+  const response = await fetch(`${API}/auth/profile`, {
+    method,
+    headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+    body: form,
+  });
+  return { status: response.status, json: (await response.json()) as Json };
+}
+
+describe('demo profile', () => {
+  it('returns the profile fields and the recent activity with /auth/me', async () => {
+    const token = await login('member@demo.com');
+    const { json } = await call('/auth/me', { token });
+    expect(json['data'].user).toMatchObject({
+      about: expect.any(String),
+      years_of_experience: expect.any(Number),
+      created_at: expect.any(String),
+      available_status: expect.any(String),
+    });
+    expect(Array.isArray(json['data'].recent_activities)).toBe(true);
+    expect(json['data'].recent_activities.length).toBeLessThanOrEqual(4);
+  });
+
+  it('saves the profile sent as multipart and shows it on the next /auth/me', async () => {
+    const token = await login('member@demo.com');
+    const { status } = await submitProfile(token, {
+      name: 'Layla Hassan',
+      job_title: 'Engineer',
+      about: 'Hello',
+      phone: '+966 50 000 0000',
+      available_status: 'busy',
+      years_of_experience: '12',
+    });
+    expect(status).toBe(200);
+    const { json } = await call('/auth/me', { token });
+    expect(json['data'].user).toMatchObject({
+      name: 'Layla Hassan',
+      job_title: 'Engineer',
+      about: 'Hello',
+      phone: '+966 50 000 0000',
+      available_status: 'busy',
+      years_of_experience: 12,
+    });
+  });
+
+  it('answers PUT the same way as POST', async () => {
+    const token = await login('member@demo.com');
+    expect((await submitProfile(token, { name: 'Put Name' }, 'PUT')).status).toBe(200);
+  });
+
+  it('clears the phone and the current project when they are sent empty', async () => {
+    const token = await login('member@demo.com');
+    await submitProfile(token, { phone: '+966 50 000 0000', current_project_id: '1' });
+    await submitProfile(token, { phone: '', current_project_id: '' });
+    const { json } = await call('/auth/me', { token });
+    expect(json['data'].user.phone).toBeNull();
+    expect(json['data'].user.current_project_id).toBeNull();
+  });
+
+  it('validates like Laravel and changes nothing when it refuses', async () => {
+    const token = await login('member@demo.com');
+    const before = (await call('/auth/me', { token })).json['data'].user.name;
+    const { status, json } = await submitProfile(token, {
+      email: 'pm@demo.com',
+      years_of_experience: '61',
+      available_status: 'sleeping',
+      current_project_id: '9999',
+      about: 'a'.repeat(2001),
+    });
+    expect(status).toBe(422);
+    expect(Object.keys(json['errors']).sort()).toEqual([
+      'about',
+      'available_status',
+      'current_project_id',
+      'email',
+      'years_of_experience',
+    ]);
+    expect((await call('/auth/me', { token })).json['data'].user.name).toBe(before);
+  });
+
+  it('accepts a small image as the avatar, then removes it', async () => {
+    const token = await login('member@demo.com');
+    const image = new File([new Uint8Array([1, 2, 3])], 'me.png', { type: 'image/png' });
+    expect((await submitProfile(token, { avatar: image })).status).toBe(200);
+    const saved = (await call('/auth/me', { token })).json['data'].user.avatar_url as string;
+    expect(saved).toMatch(/^data:image\/png;base64,/);
+    expect((await call('/auth/profile/avatar', { method: 'DELETE', token })).status).toBe(200);
+    expect((await call('/auth/me', { token })).json['data'].user.avatar_url).toBeNull();
+  });
+
+  it('refuses an avatar that is not an image or is too big for the demo storage', async () => {
+    const token = await login('member@demo.com');
+    const pdf = new File([new Uint8Array(5)], 'x.pdf', { type: 'application/pdf' });
+    const big = new File([new Uint8Array(150_001)], 'big.png', { type: 'image/png' });
+    expect((await submitProfile(token, { avatar: pdf })).json['errors']['avatar']).toHaveLength(1);
+    expect((await submitProfile(token, { avatar: big })).status).toBe(422);
+  });
+
+  it('requires a token', async () => {
+    const response = await fetch(`${API}/auth/profile`, { method: 'POST', body: new FormData() });
+    expect(response.status).toBe(401);
+  });
+});

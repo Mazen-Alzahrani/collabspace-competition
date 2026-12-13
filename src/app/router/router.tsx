@@ -174,6 +174,21 @@ const meetingRoute = createRoute({
   component: lazyRouteComponent(() => import('@/routes/meetings/MeetingRoute'), 'MeetingRoute'),
 });
 
+const profileRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'profile',
+  component: lazyRouteComponent(() => import('@/routes/profile/ProfileRoute'), 'ProfileRoute'),
+});
+
+const editProfileRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'profile/edit',
+  component: lazyRouteComponent(
+    () => import('@/routes/profile/EditProfileRoute'),
+    'EditProfileRoute',
+  ),
+});
+
 const routeTree = rootRoute.addChildren([
   guestLayout.addChildren([loginRoute, registerRoute, forgotPasswordRoute]),
   appLayout.addChildren([
@@ -186,6 +201,8 @@ const routeTree = rootRoute.addChildren([
     meetingsRoute,
     newMeetingRoute,
     meetingRoute,
+    profileRoute,
+    editProfileRoute,
   ]),
 ]);
 

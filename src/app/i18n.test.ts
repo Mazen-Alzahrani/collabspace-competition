@@ -3,6 +3,7 @@ import '@/features/app-shell';
 import '@/features/auth';
 import '@/features/dashboard';
 import '@/features/meetings';
+import '@/features/profile';
 import '@/features/projects';
 import '@/features/tasks';
 import { i18n } from '@/shared/i18n';
@@ -60,6 +61,7 @@ describe('translations', () => {
       'common',
       'dashboard',
       'meetings',
+      'profile',
       'projects',
       'shell',
       'tasks',
