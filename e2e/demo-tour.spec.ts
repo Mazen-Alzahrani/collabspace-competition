@@ -146,3 +146,21 @@ test('a member edits their profile and sees it on the profile page', async ({ pa
   await expect(page.getByRole('main').getByText('Staff Engineer')).toBeVisible();
   await expect(page.getByRole('main').getByText('Edited in the e2e test.')).toBeVisible();
 });
+
+test('the bell shows unread notifications and the page marks them read', async ({ page }) => {
+  await signInAs(page, 'Team Member');
+  const bell = page.getByRole('banner').getByRole('link', { name: /^Notifications/ });
+  await expect(bell).toHaveAccessibleName('Notifications, 3 unread');
+  await bell.click();
+  await expect(page).toHaveURL('/notifications');
+  await expect(page.getByRole('heading', { level: 1, name: 'Notifications' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Mark as read: New task assigned' }).click();
+  await expect(
+    page.getByRole('banner').getByRole('link', { name: /^Notifications/ }),
+  ).toHaveAccessibleName('Notifications, 2 unread');
+  await page.getByRole('button', { name: 'Mark all as read' }).click();
+  await expect(
+    page.getByRole('banner').getByRole('link', { name: /^Notifications/ }),
+  ).toHaveAccessibleName('Notifications');
+});

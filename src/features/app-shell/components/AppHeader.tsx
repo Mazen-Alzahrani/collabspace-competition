@@ -1,10 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { NotificationsBell } from '@/features/notifications';
 import { useMediaQuery } from '@/shared/lib/use-media-query';
 import { AccountMenu } from './AccountMenu';
 import { HeaderSearch } from './HeaderSearch';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { NotificationsButton } from './NotificationsButton';
 import { PrimaryNav } from './PrimaryNav';
 import { UserChip } from './UserChip';
 
@@ -25,7 +25,7 @@ export function AppHeader() {
           <LanguageSwitcher />
           {roomy ? (
             <>
-              <NotificationsButton />
+              <NotificationsBell />
               <UserChip />
             </>
           ) : (

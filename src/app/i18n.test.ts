@@ -3,6 +3,7 @@ import '@/features/app-shell';
 import '@/features/auth';
 import '@/features/dashboard';
 import '@/features/meetings';
+import '@/features/notifications';
 import '@/features/profile';
 import '@/features/projects';
 import '@/features/tasks';
@@ -61,6 +62,7 @@ describe('translations', () => {
       'common',
       'dashboard',
       'meetings',
+      'notifications',
       'profile',
       'projects',
       'shell',

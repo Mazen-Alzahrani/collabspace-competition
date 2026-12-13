@@ -2,11 +2,12 @@ import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LogoutButton, useCurrentUser } from '@/features/auth';
-import { Avatar, BellIcon, UserIcon } from '@/shared/ui';
+import { NotificationsMenuLink } from '@/features/notifications';
+import { Avatar, UserIcon } from '@/shared/ui';
 import { SHELL_NS } from '../i18n';
 
 /**
- * Phone version of the account area: one avatar button that opens the name, notifications and sign-out.
+ * Phone version of the account area: one avatar button that opens the name, profile, notifications and sign-out.
  * A disclosure (button + panel), not an ARIA menu: it needs no arrow-key handling and works the same
  * with touch, keyboard and screen readers. Closes on Escape, on a tap outside and when focus leaves.
  */
@@ -82,16 +83,7 @@ export function AccountMenu() {
             <UserIcon />
             {t('account.profile')}
           </Link>
-          {/* Inert until notifications (GET /notifications) are built, like the bell on larger screens. */}
-          <button
-            type="button"
-            disabled
-            className="flex h-11 items-center gap-3 rounded-full px-3 text-start text-sm disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <BellIcon />
-            {t('notifications.label')}
-            <span className="sr-only"> {t('nav.comingSoon')}</span>
-          </button>
+          <NotificationsMenuLink onNavigate={() => setOpen(false)} />
           <LogoutButton className="w-full" />
         </div>
       )}
