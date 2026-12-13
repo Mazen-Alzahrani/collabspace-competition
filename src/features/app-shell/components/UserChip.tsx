@@ -10,8 +10,7 @@ export function UserChip() {
   return (
     <div className="flex items-center gap-3">
       {isPending && (
-        // Same footprint as what replaces it: just the avatar on phones (the name only shows from `sm`).
-        <div aria-hidden="true" className="size-10 animate-pulse rounded-full bg-field sm:w-40" />
+        <div aria-hidden="true" className="h-10 w-40 animate-pulse rounded-full bg-field" />
       )}
       {isError && <p className="hidden text-sm text-muted sm:block">{t('user.loadError')}</p>}
       {data && (
