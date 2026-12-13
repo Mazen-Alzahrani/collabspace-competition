@@ -111,7 +111,7 @@ test('anyone schedules a meeting and finds it on the calendar and its page', asy
 
   await page.getByRole('link', { name: 'Meetings' }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: 'Meetings' })).toBeAttached();
-  await expect(page.getByText('Daily Standup')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Daily Standup', exact: true })).toBeVisible();
 
   await page.getByRole('link', { name: /Add Meeting/ }).click();
   await page.getByLabel('Title').fill('E2E planning');
@@ -123,7 +123,7 @@ test('anyone schedules a meeting and finds it on the calendar and its page', asy
 
   // Back on the calendar, in the week of the new meeting.
   await expect(page).toHaveURL(/\/meetings/);
-  await page.getByRole('link', { name: 'E2E planning' }).click();
+  await page.getByRole('link', { name: 'E2E planning', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'E2E planning' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Join meeting/ })).toHaveAttribute(
     'href',
