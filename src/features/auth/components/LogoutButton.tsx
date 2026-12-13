@@ -4,7 +4,7 @@ import { Button } from '@/shared/ui';
 import { useLogout } from '../api/auth.mutations';
 import { AUTH_NS } from '../i18n';
 
-export function LogoutButton() {
+export function LogoutButton({ className }: { className?: string }) {
   const { t } = useTranslation(AUTH_NS);
   const navigate = useNavigate();
   const logout = useLogout();
@@ -13,6 +13,7 @@ export function LogoutButton() {
     <Button
       variant="outline"
       size="sm"
+      {...(className && { className })}
       loading={logout.isPending}
       onClick={() => logout.mutate(undefined, { onSettled: () => void navigate({ to: '/login' }) })}
     >

@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { useMediaQuery } from '@/shared/lib/use-media-query';
+import { AccountMenu } from './AccountMenu';
 import { HeaderSearch } from './HeaderSearch';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { NotificationsButton } from './NotificationsButton';
@@ -8,6 +10,8 @@ import { UserChip } from './UserChip';
 
 export function AppHeader() {
   const { t } = useTranslation();
+  // Tailwind's `sm`. Below it the bell, name and sign-out fold into one avatar menu (the bar has no room).
+  const roomy = useMediaQuery('(min-width: 40rem)', true);
 
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-surface">
@@ -19,8 +23,14 @@ export function AppHeader() {
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3">
           <HeaderSearch />
           <LanguageSwitcher />
-          <NotificationsButton />
-          <UserChip />
+          {roomy ? (
+            <>
+              <NotificationsButton />
+              <UserChip />
+            </>
+          ) : (
+            <AccountMenu />
+          )}
         </div>
       </div>
     </header>

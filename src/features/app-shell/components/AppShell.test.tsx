@@ -10,7 +10,7 @@ import {
   type AnyRouter,
 } from '@tanstack/react-router';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '@/test/axe';
 import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/test-utils';
@@ -120,4 +120,22 @@ describe('AppShell', () => {
     await screen.findByText('Sara Ali');
     await expectNoA11yViolations(container);
   });
+
+  it('folds the bell, name and sign-out into one avatar menu on a phone', async () => {
+    meOk();
+    // jsdom has no matchMedia: pretend the screen is narrower than `sm`.
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    renderShell();
+    const menu = await screen.findByRole('button', { name: 'Account menu' });
+    expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+    await userEvent.click(menu);
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled();
+  });
 });
+
+afterEach(() => vi.unstubAllGlobals());

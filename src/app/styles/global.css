@@ -44,6 +44,22 @@
   --radius-card: 1.25rem;
 }
 
+/* Horizontally scrollable strip: no scrollbar, and a soft fade on both ends as the hint that there is more.
+   The fade is symmetric so it needs no RTL variant; give the content `px-3` so nothing is faded at rest. */
+@utility scroll-hint-x {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 0.75rem,
+    #000 calc(100% - 0.75rem),
+    transparent
+  );
+}
+
 @layer base {
   body {
     @apply bg-background font-sans text-foreground antialiased;

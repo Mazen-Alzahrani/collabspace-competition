@@ -12,6 +12,7 @@ export const en = {
   },
   search: { label: 'Search', placeholder: 'Search' },
   notifications: { label: 'Notifications' },
+  account: { menu: 'Account menu' },
   user: { loadError: 'Could not load your profile.' },
   demo: {
     banner: 'Demo mode: sample data saved in this browser. The production site uses the real API.',
