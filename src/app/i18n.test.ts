@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import '@/features/app-shell';
 import '@/features/auth';
 import '@/features/dashboard';
+import '@/features/meetings';
+import '@/features/profile';
 import '@/features/projects';
 import '@/features/tasks';
 import { i18n } from '@/shared/i18n';
@@ -58,6 +60,8 @@ describe('translations', () => {
       'auth',
       'common',
       'dashboard',
+      'meetings',
+      'profile',
       'projects',
       'shell',
       'tasks',

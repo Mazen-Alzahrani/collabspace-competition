@@ -72,6 +72,13 @@ export const authHandlers = [
       password: body.data.password,
       jobTitle: 'Team Member',
       role: 'Team Member' as const,
+      about: null,
+      phone: null,
+      yearsOfExperience: 0,
+      avatarUrl: null,
+      availableStatus: 'available' as const,
+      currentProjectId: null,
+      createdAt: new Date().toISOString(),
     };
     db.nextIds.user += 1;
     db.users.push(user);
@@ -97,6 +104,17 @@ export const authHandlers = [
         total_tasks: mine.length,
         hours_worked: mine.length * 6,
       },
+      // The newest few of the user's tasks, phrased like the real activity feed.
+      recent_activities: [...mine]
+        .sort((a, b) => b.id - a.id)
+        .slice(0, 4)
+        .map((task, index) => ({
+          id: task.id,
+          category: 'task',
+          action: task.status === 'Completed' ? 'completed' : 'updated',
+          description: `${task.status === 'Completed' ? 'Completed' : 'Updated'} task ${task.name}`,
+          created_at: new Date(Date.now() - (index + 1) * 5 * 3_600_000).toISOString(),
+        })),
     });
   }),
 

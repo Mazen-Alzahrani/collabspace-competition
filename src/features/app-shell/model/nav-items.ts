@@ -14,6 +14,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'projects', to: '/projects' },
   { id: 'tasks', to: '/tasks' },
   { id: 'chats' },
-  { id: 'meetings' },
+  { id: 'meetings', to: '/meetings' },
   { id: 'reports' },
 ];

@@ -6,7 +6,11 @@ const avatarVariants = cva(
   'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-soft font-semibold text-primary select-none',
   {
     variants: {
-      size: { sm: 'size-8 text-xs', md: 'size-10 text-sm' },
+      size: {
+        sm: 'size-8 text-xs',
+        md: 'size-10 text-sm',
+        lg: 'size-20 text-2xl sm:size-28 sm:text-3xl',
+      },
     },
     defaultVariants: { size: 'md' },
   },

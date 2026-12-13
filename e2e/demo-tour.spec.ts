@@ -105,3 +105,44 @@ test('reset demo data signs out and restores the sample data', async ({ page }) 
   await page.getByRole('button', { name: 'Reset demo data' }).click();
   await expect(page).toHaveURL(/\/login/);
 });
+
+test('anyone schedules a meeting and finds it on the calendar and its page', async ({ page }) => {
+  await signInAs(page, 'Team Member');
+
+  await page.getByRole('link', { name: 'Meetings' }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Meetings' })).toBeAttached();
+  await expect(page.getByRole('link', { name: 'Daily Standup', exact: true })).toBeVisible();
+
+  await page.getByRole('link', { name: /Add Meeting/ }).click();
+  await page.getByLabel('Title').fill('E2E planning');
+  await page.getByLabel('Project').selectOption({ index: 1 });
+  await page.getByLabel('Start time').fill('16:00');
+  await page.getByLabel('End time').fill('17:00');
+  await page.getByLabel('Meeting link').fill('https://meet.example.com/e2e');
+  await page.getByRole('button', { name: 'Schedule meeting' }).click();
+
+  // Back on the calendar, in the week of the new meeting.
+  await expect(page).toHaveURL(/\/meetings/);
+  await page.getByRole('link', { name: 'E2E planning', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'E2E planning' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Join meeting/ })).toHaveAttribute(
+    'href',
+    'https://meet.example.com/e2e',
+  );
+});
+
+test('a member edits their profile and sees it on the profile page', async ({ page }) => {
+  await signInAs(page, 'Team Member');
+  await page.getByRole('banner').locator('a[href="/profile"]').click();
+  await expect(page).toHaveURL('/profile');
+  await page.getByRole('link', { name: 'Edit profile' }).click();
+  await expect(page).toHaveURL('/profile/edit');
+
+  await page.getByLabel('Job Title').fill('Staff Engineer');
+  await page.getByLabel('About').fill('Edited in the e2e test.');
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  await expect(page).toHaveURL('/profile');
+  await expect(page.getByRole('main').getByText('Staff Engineer')).toBeVisible();
+  await expect(page.getByRole('main').getByText('Edited in the e2e test.')).toBeVisible();
+});

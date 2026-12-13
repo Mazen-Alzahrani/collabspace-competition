@@ -4,14 +4,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHasAnyRole } from '@/features/auth';
 import { useUrlFilters } from '@/shared/lib/use-url-filters';
-import { buttonVariants, SearchIcon, SelectField } from '@/shared/ui';
+import { buttonVariants, LoadError, LoadingBlock, SearchIcon, SelectField } from '@/shared/ui';
 import { projectListQueryOptions } from '../api/projects.queries';
 import { PROJECTS_NS } from '../i18n';
 import { PROJECT_CREATOR_ROLES, PROJECT_STATUSES } from '../model/constants';
 import { applyListFilters, SORT_KEYS, type SortKey } from '../model/list-view';
 import { projectsListSearchSchema } from '../schemas/list-search.schema';
 import { ListPagination } from './ListPagination';
-import { LoadError, LoadingBlock } from './PageState';
 import { ProjectsTable } from './ProjectsTable';
 
 function isSortKey(value: string): value is SortKey {

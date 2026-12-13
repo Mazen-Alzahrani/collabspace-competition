@@ -1,5 +1,5 @@
 import { getDb } from './db';
-import type { MockDb, MockProject, MockTask, MockUser } from './types';
+import type { MockDb, MockMeeting, MockProject, MockTask, MockUser } from './types';
 
 /** Builders that turn the demo db into the API's snake_case response shapes. */
 
@@ -8,11 +8,21 @@ export const userDto = (user: MockUser) => ({
   name: user.name,
   email: user.email,
   job_title: user.jobTitle,
-  avatar_url: null,
-  available_status: 'available',
+  avatar_url: user.avatarUrl,
+  available_status: user.availableStatus,
   roles: [user.role],
-  current_project: null,
+  current_project_id: user.currentProjectId,
+  current_project: currentProjectOf(user),
+  about: user.about,
+  phone: user.phone,
+  years_of_experience: user.yearsOfExperience,
+  created_at: user.createdAt,
 });
+
+function currentProjectOf(user: MockUser) {
+  const project = getDb().projects.find((candidate) => candidate.id === user.currentProjectId);
+  return project ? { id: project.id, name: project.name } : null;
+}
 
 const person = (user: MockUser | undefined) =>
   user ? { id: user.id, name: user.name, avatar_url: null } : null;
@@ -35,6 +45,31 @@ export function taskDto(task: MockTask) {
     status_label: task.status,
     due_date: task.dueDate,
     attachments_count: 0,
+  };
+}
+
+export function meetingDto(meeting: MockMeeting) {
+  const db = getDb();
+  const project = db.projects.find((candidate) => candidate.id === meeting.projectId);
+  const creator = findUser(db, meeting.createdBy);
+  return {
+    id: meeting.id,
+    title: meeting.title,
+    meeting_date: meeting.date,
+    start_time: meeting.startTime,
+    end_time: meeting.endTime,
+    meeting_link: meeting.link,
+    description: meeting.description,
+    status: meeting.status,
+    project_id: meeting.projectId,
+    project: project ? { id: project.id, name: project.name } : null,
+    created_by: meeting.createdBy,
+    creator: creator ? { id: creator.id, name: creator.name, email: creator.email } : null,
+    participants_count: meeting.participantIds.length,
+    participants: meeting.participantIds.flatMap((id) => {
+      const user = findUser(db, id);
+      return user ? [person(user)] : [];
+    }),
   };
 }
 

@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-router';
 import { loginSearchSchema, requireAuth, requireGuest } from '@/features/auth';
 import { dashboardQueryOptions } from '@/features/dashboard';
+import { meetingListQueryOptions, weekSearchSchema } from '@/features/meetings';
 import { projectListQueryOptions } from '@/features/projects';
 import { taskBoardQueryOptions } from '@/features/tasks';
 import { queryClient } from '@/shared/lib/query-client';
@@ -147,6 +148,47 @@ const newTaskRoute = createRoute({
   component: lazyRouteComponent(() => import('@/routes/tasks/NewTaskRoute'), 'NewTaskRoute'),
 });
 
+const meetingsRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'meetings',
+  validateSearch: weekSearchSchema,
+  loader: ({ context }) => {
+    void context.queryClient.prefetchQuery(meetingListQueryOptions());
+  },
+  component: lazyRouteComponent(() => import('@/routes/meetings/MeetingsRoute'), 'MeetingsRoute'),
+});
+
+// Static `new` wins over the dynamic `$meetingId` sibling.
+const newMeetingRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'meetings/new',
+  component: lazyRouteComponent(
+    () => import('@/routes/meetings/NewMeetingRoute'),
+    'NewMeetingRoute',
+  ),
+});
+
+const meetingRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'meetings/$meetingId',
+  component: lazyRouteComponent(() => import('@/routes/meetings/MeetingRoute'), 'MeetingRoute'),
+});
+
+const profileRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'profile',
+  component: lazyRouteComponent(() => import('@/routes/profile/ProfileRoute'), 'ProfileRoute'),
+});
+
+const editProfileRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'profile/edit',
+  component: lazyRouteComponent(
+    () => import('@/routes/profile/EditProfileRoute'),
+    'EditProfileRoute',
+  ),
+});
+
 const routeTree = rootRoute.addChildren([
   guestLayout.addChildren([loginRoute, registerRoute, forgotPasswordRoute]),
   appLayout.addChildren([
@@ -156,6 +198,11 @@ const routeTree = rootRoute.addChildren([
     projectLayoutRoute.addChildren([projectOverviewRoute, projectTasksRoute, projectTeamsRoute]),
     tasksRoute,
     newTaskRoute,
+    meetingsRoute,
+    newMeetingRoute,
+    meetingRoute,
+    profileRoute,
+    editProfileRoute,
   ]),
 ]);
 

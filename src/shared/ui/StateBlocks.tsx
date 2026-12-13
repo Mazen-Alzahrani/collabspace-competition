@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/i18n';
 import { toAppError } from '@/shared/lib/app-error';
-import { Alert, Button } from '@/shared/ui';
+import { Alert } from './Alert';
+import { Button } from './Button';
 
 export function LoadingBlock({ label }: { label: string }) {
   return (

@@ -11,6 +11,14 @@ export interface MockUser {
   password: string;
   jobTitle: string;
   role: Role;
+  about: string | null;
+  phone: string | null;
+  yearsOfExperience: number;
+  /** A small data URL: the demo keeps uploads in the browser's storage. */
+  avatarUrl: string | null;
+  availableStatus: 'available' | 'busy' | 'away' | 'offline';
+  currentProjectId: number | null;
+  createdAt: string;
 }
 
 export interface MockProject {
@@ -50,13 +58,19 @@ interface MockTeam {
   memberIds: number[];
 }
 
-interface MockMeeting {
+export interface MockMeeting {
   id: number;
   title: string;
   /** yyyy-mm-dd */
   date: string;
+  /** HH:mm:ss */
   startTime: string;
   endTime: string;
+  projectId: number;
+  link: string;
+  description: string | null;
+  status: 'Scheduled' | 'Completed' | 'Cancelled';
+  createdBy: number;
   participantIds: number[];
 }
 
@@ -77,5 +91,5 @@ export interface MockDb {
   teams: MockTeam[];
   meetings: MockMeeting[];
   files: MockFile[];
-  nextIds: { user: number; project: number; task: number };
+  nextIds: { user: number; project: number; task: number; meeting: number };
 }

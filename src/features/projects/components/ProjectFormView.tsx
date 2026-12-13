@@ -1,26 +1,30 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser, useHasAnyRole } from '@/features/auth';
 import { errorMessageKey } from '@/shared/i18n';
 import { toAppError } from '@/shared/lib/app-error';
 import { fieldErrorText, setServerErrors } from '@/shared/lib/form-errors';
-import { cn } from '@/shared/lib/cn';
-import { Alert, Button, buttonVariants, SelectField, TextField } from '@/shared/ui';
+import {
+  Alert,
+  Button,
+  buttonVariants,
+  LoadingBlock,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from '@/shared/ui';
 import { useCreateProject } from '../api/projects.mutations';
 import { PROJECTS_NS } from '../i18n';
 import { PROJECT_CREATOR_ROLES, PROJECT_PRIORITIES, PROJECT_STATUSES } from '../model/constants';
 import { projectFormSchema, type ProjectFormValues } from '../schemas/project-form.schema';
-import { LoadingBlock } from './PageState';
 
 function Form() {
   const { t } = useTranslation(PROJECTS_NS);
   const { t: tc } = useTranslation();
   const navigate = useNavigate();
   const createProject = useCreateProject();
-  const descriptionId = useId();
   const {
     register,
     handleSubmit,
@@ -74,25 +78,12 @@ function Form() {
         error={fieldError(errors.name)}
         {...register('name')}
       />
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={descriptionId} className="text-sm font-medium">
-          {t('create.fields.description')}
-        </label>
-        <textarea
-          id={descriptionId}
-          rows={4}
-          placeholder={t('create.placeholders.description')}
-          aria-invalid={errors.description ? true : undefined}
-          className={cn(
-            'rounded-xl border border-border bg-field px-4 py-3 text-sm placeholder:text-muted focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-primary',
-            errors.description && 'border-danger',
-          )}
-          {...register('description')}
-        />
-        {fieldError(errors.description) && (
-          <p className="text-xs text-danger">{fieldError(errors.description)}</p>
-        )}
-      </div>
+      <TextAreaField
+        label={t('create.fields.description')}
+        placeholder={t('create.placeholders.description')}
+        error={fieldError(errors.description)}
+        {...register('description')}
+      />
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField
           type="date"

@@ -75,6 +75,14 @@ function chart(db: MockDb, period: string, now: Date) {
   }));
 }
 
+/** Scheduled meetings from today on, soonest first (what the dashboard card lists). */
+function upcomingMeetings(db: MockDb) {
+  const today = new Date().toISOString().slice(0, 10);
+  return db.meetings
+    .filter((meeting) => meeting.status === 'Scheduled' && meeting.date >= today)
+    .sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`));
+}
+
 const percent = (part: number, total: number) =>
   total === 0 ? 0 : Math.round((part / total) * 100);
 const section = (items: unknown[], total = items.length, perPage = 5) => ({
@@ -136,7 +144,7 @@ export const dashboardHandlers = [
           overdue,
           completion_rate: percent(count('Completed'), total),
         },
-        meetings: { upcoming_count: db.meetings.length },
+        meetings: { upcoming_count: upcomingMeetings(db).length },
         teams: { total: db.teams.length },
       },
       project_overview: {
@@ -169,7 +177,7 @@ export const dashboardHandlers = [
         10,
       ),
       upcoming_meetings: {
-        items: db.meetings.map((meeting) => ({
+        items: upcomingMeetings(db).map((meeting) => ({
           id: meeting.id,
           title: meeting.title,
           date: meeting.date,

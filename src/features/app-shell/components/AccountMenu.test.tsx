@@ -52,6 +52,7 @@ describe('AccountMenu', () => {
     expect(await screen.findByText('Sara Ali')).toBeInTheDocument();
     expect(screen.getByText('Designer')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Notifications/ })).toBeDisabled();
+    expect(screen.getByRole('link', { name: 'My profile' })).toHaveAttribute('href', '/profile');
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled();
     expect(trigger()).toHaveAttribute('aria-controls');
   });
@@ -102,6 +103,8 @@ describe('AccountMenu', () => {
     );
     await ready();
     await userEvent.click(trigger());
+    await userEvent.tab();
+    expect(screen.getByRole('link', { name: 'My profile' })).toHaveFocus();
     await userEvent.tab(); // Notifications is disabled, so the next stop is Sign out
     expect(screen.getByRole('button', { name: 'Sign out' })).toHaveFocus();
     await userEvent.tab();
