@@ -5,4 +5,6 @@ export { ErrorBoundary, ErrorFallback } from './ErrorBoundary';
 export { BellIcon, SearchIcon } from './icons';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { SelectField } from './SelectField';
+export { LoadError, LoadingBlock } from './StateBlocks';
+export { TextAreaField } from './TextAreaField';
 export { TextField } from './TextField';

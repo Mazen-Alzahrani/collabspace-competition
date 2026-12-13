@@ -1,10 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ProgressBar } from '@/shared/ui';
+import { LoadError, LoadingBlock, ProgressBar } from '@/shared/ui';
 import { projectTeamsQueryOptions } from '../api/projects.queries';
 import { PROJECTS_NS } from '../i18n';
 import { Card } from './Card';
-import { LoadError, LoadingBlock } from './PageState';
 
 export function ProjectTeamsView({ projectId }: { projectId: number }) {
   const { t } = useTranslation(PROJECTS_NS);

@@ -3,13 +3,12 @@ import { Link } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
-import { buttonVariants, ProgressBar } from '@/shared/ui';
+import { buttonVariants, LoadError, LoadingBlock, ProgressBar } from '@/shared/ui';
 import { projectDetailQueryOptions } from '../api/projects.queries';
 import type { ProjectDetail } from '../api/projects.schemas';
 import { PROJECTS_NS } from '../i18n';
 import { formatDay } from '@/shared/lib/dates';
 import { elapsedPercent } from '../model/format';
-import { LoadError, LoadingBlock } from './PageState';
 
 const tab = 'block border-b-2 px-5 py-3 text-base whitespace-nowrap transition-colors';
 

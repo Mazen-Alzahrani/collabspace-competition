@@ -1,15 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { projectListQueryOptions } from '@/features/projects';
 import { errorMessageKey } from '@/shared/i18n';
 import { toAppError } from '@/shared/lib/app-error';
-import { cn } from '@/shared/lib/cn';
 import { fieldErrorText, setServerErrors } from '@/shared/lib/form-errors';
-import { Alert, Button, buttonVariants, SelectField, TextField } from '@/shared/ui';
+import { Alert, Button, buttonVariants, SelectField, TextAreaField, TextField } from '@/shared/ui';
 import { useCreateTask } from '../api/tasks.mutations';
 import { TASKS_NS } from '../i18n';
 import { TASK_PRIORITIES, TASK_STATUSES, type TaskStatus } from '../model/constants';
@@ -21,7 +19,6 @@ export function TaskFormView({ initialStatus = 'Pending' }: { initialStatus?: Ta
   const navigate = useNavigate();
   const createTask = useCreateTask();
   const projects = useQuery(projectListQueryOptions(1));
-  const descriptionId = useId();
   const {
     register,
     handleSubmit,
@@ -93,25 +90,12 @@ export function TaskFormView({ initialStatus = 'Pending' }: { initialStatus?: Ta
             </option>
           ))}
         </SelectField>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={descriptionId} className="text-sm font-medium">
-            {t('create.fields.description')}
-          </label>
-          <textarea
-            id={descriptionId}
-            rows={4}
-            placeholder={t('create.placeholders.description')}
-            aria-invalid={errors.description ? true : undefined}
-            className={cn(
-              'rounded-xl border border-border bg-field px-4 py-3 text-sm placeholder:text-muted focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-primary',
-              errors.description && 'border-danger',
-            )}
-            {...register('description')}
-          />
-          {fieldError(errors.description) && (
-            <p className="text-xs text-danger">{fieldError(errors.description)}</p>
-          )}
-        </div>
+        <TextAreaField
+          label={t('create.fields.description')}
+          placeholder={t('create.placeholders.description')}
+          error={fieldError(errors.description)}
+          {...register('description')}
+        />
         <div className="grid gap-5 sm:grid-cols-2">
           <SelectField
             label={t('create.fields.priority')}
