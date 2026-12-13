@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '@/test/axe';
 import { server } from '@/test/msw/server';
 import { renderWithRouter } from '@/test/test-utils';
+import { profileApi } from '../api/profile.api';
 import '../i18n';
 import { API, meHandler, projectsHandler } from '../test-fixtures';
 import { ProfileEditView } from './ProfileEditView';
@@ -15,6 +16,7 @@ const picture = (type = 'image/png', size = 10) =>
   new File([new Uint8Array(size)], 'me.png', { type });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   // jsdom has no object URLs; the picture test adds them.
   Reflect.deleteProperty(URL, 'createObjectURL');
   Reflect.deleteProperty(URL, 'revokeObjectURL');
@@ -138,27 +140,22 @@ describe('ProfileEditView', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
 
-  it('previews a chosen picture and sends it with the form', async () => {
-    let sent: FormData | undefined;
+  it('previews a chosen picture and hands it to the save call', async () => {
     const create = vi.fn<(blob: Blob) => string>(() => 'blob:preview-1');
     const revoke = vi.fn<(url: string) => void>();
     Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke });
-    server.use(
-      meHandler(),
-      projectsHandler(),
-      http.post(`${API}/auth/profile`, async ({ request }) => {
-        sent = await request.formData();
-        return HttpResponse.json(ok);
-      }),
-    );
-    renderWithRouter(<ProfileEditView />);
+    // The file itself is not sent through fetch here: how Node streams a jsdom File differs between
+    // versions. The multipart body is covered by the test above and by the mock handler tests.
+    const update = vi.spyOn(profileApi, 'update').mockResolvedValue({ id: 7 });
+    server.use(meHandler(), projectsHandler());
+    const { router } = renderWithRouter(<ProfileEditView />);
     await screen.findByLabelText('Full Name');
     await userEvent.upload(screen.getByLabelText('Change photo'), picture());
     expect(create).toHaveBeenCalledOnce();
     await userEvent.click(await save());
-    await waitFor(() => expect(sent).toBeDefined());
-    const file = sent?.get('avatar');
-    expect(file).toMatchObject({ size: 10, type: 'image/png' });
+    await waitFor(() => expect(update).toHaveBeenCalledOnce());
+    expect(update.mock.calls[0]?.[0].avatar).toMatchObject({ size: 10, type: 'image/png' });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/profile'));
   });
 
   it('refuses a picture of the wrong type or size without sending it', async () => {

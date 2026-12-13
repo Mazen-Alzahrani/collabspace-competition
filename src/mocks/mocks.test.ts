@@ -345,17 +345,40 @@ describe('demo meetings', () => {
   });
 });
 
+interface Upload {
+  type: string;
+  /** Plain ASCII: the body is built by hand (see below). */
+  content: string;
+}
+
+/**
+ * Sends a multipart/form-data body written out as text. A real File or FormData would be streamed by
+ * Node's fetch, which fails with "content-length mismatch" on some Node versions when the body comes
+ * from jsdom; a text body behaves the same everywhere.
+ */
 async function submitProfile(
   token: string,
-  fields: Record<string, string | File>,
+  fields: Record<string, string | Upload>,
   method = 'POST',
 ) {
-  const form = new FormData();
-  for (const [key, value] of Object.entries(fields)) form.set(key, value);
+  const boundary = '----collabspace-test-boundary';
+  let body = '';
+  for (const [key, value] of Object.entries(fields)) {
+    body += `--${boundary}\r\n`;
+    body +=
+      typeof value === 'string'
+        ? `Content-Disposition: form-data; name="${key}"\r\n\r\n${value}\r\n`
+        : `Content-Disposition: form-data; name="${key}"; filename="file"\r\nContent-Type: ${value.type}\r\n\r\n${value.content}\r\n`;
+  }
+  body += `--${boundary}--\r\n`;
   const response = await fetch(`${API}/auth/profile`, {
     method,
-    headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
-    body: form,
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+      'Content-Type': `multipart/form-data; boundary=${boundary}`,
+    },
+    body,
   });
   return { status: response.status, json: (await response.json()) as Json };
 }
@@ -433,7 +456,7 @@ describe('demo profile', () => {
 
   it('accepts a small image as the avatar, then removes it', async () => {
     const token = await login('member@demo.com');
-    const image = new File([new Uint8Array([1, 2, 3])], 'me.png', { type: 'image/png' });
+    const image = { type: 'image/png', content: 'abc' };
     expect((await submitProfile(token, { avatar: image })).status).toBe(200);
     const saved = (await call('/auth/me', { token })).json['data'].user.avatar_url as string;
     expect(saved).toMatch(/^data:image\/png;base64,/);
@@ -443,8 +466,8 @@ describe('demo profile', () => {
 
   it('refuses an avatar that is not an image or is too big for the demo storage', async () => {
     const token = await login('member@demo.com');
-    const pdf = new File([new Uint8Array(5)], 'x.pdf', { type: 'application/pdf' });
-    const big = new File([new Uint8Array(150_001)], 'big.png', { type: 'image/png' });
+    const pdf = { type: 'application/pdf', content: 'abcde' };
+    const big = { type: 'image/png', content: 'a'.repeat(150_001) };
     expect((await submitProfile(token, { avatar: pdf })).json['errors']['avatar']).toHaveLength(1);
     expect((await submitProfile(token, { avatar: big })).status).toBe(422);
   });
