@@ -105,3 +105,28 @@ test('reset demo data signs out and restores the sample data', async ({ page }) 
   await page.getByRole('button', { name: 'Reset demo data' }).click();
   await expect(page).toHaveURL(/\/login/);
 });
+
+test('anyone schedules a meeting and finds it on the calendar and its page', async ({ page }) => {
+  await signInAs(page, 'Team Member');
+
+  await page.getByRole('link', { name: 'Meetings' }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Meetings' })).toBeAttached();
+  await expect(page.getByText('Daily Standup')).toBeVisible();
+
+  await page.getByRole('link', { name: /Add Meeting/ }).click();
+  await page.getByLabel('Title').fill('E2E planning');
+  await page.getByLabel('Project').selectOption({ index: 1 });
+  await page.getByLabel('Start time').fill('16:00');
+  await page.getByLabel('End time').fill('17:00');
+  await page.getByLabel('Meeting link').fill('https://meet.example.com/e2e');
+  await page.getByRole('button', { name: 'Schedule meeting' }).click();
+
+  // Back on the calendar, in the week of the new meeting.
+  await expect(page).toHaveURL(/\/meetings/);
+  await page.getByRole('link', { name: 'E2E planning' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'E2E planning' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Join meeting/ })).toHaveAttribute(
+    'href',
+    'https://meet.example.com/e2e',
+  );
+});

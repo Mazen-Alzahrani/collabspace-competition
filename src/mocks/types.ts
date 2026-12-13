@@ -50,13 +50,19 @@ interface MockTeam {
   memberIds: number[];
 }
 
-interface MockMeeting {
+export interface MockMeeting {
   id: number;
   title: string;
   /** yyyy-mm-dd */
   date: string;
+  /** HH:mm:ss */
   startTime: string;
   endTime: string;
+  projectId: number;
+  link: string;
+  description: string | null;
+  status: 'Scheduled' | 'Completed' | 'Cancelled';
+  createdBy: number;
   participantIds: number[];
 }
 
@@ -77,5 +83,5 @@ export interface MockDb {
   teams: MockTeam[];
   meetings: MockMeeting[];
   files: MockFile[];
-  nextIds: { user: number; project: number; task: number };
+  nextIds: { user: number; project: number; task: number; meeting: number };
 }

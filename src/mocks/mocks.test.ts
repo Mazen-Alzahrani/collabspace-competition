@@ -256,3 +256,91 @@ describe('demo dashboard', () => {
     expect((await call('/dashboard', { token })).status).toBe(200);
   });
 });
+
+describe('demo meetings', () => {
+  it('lists the meetings soonest first', async () => {
+    const token = await login('member@demo.com');
+    const { status, json } = await call('/meetings?page=1', { token });
+    expect(status).toBe(200);
+    const items = json['data'].data as { meeting_date: string; start_time: string }[];
+    expect(items.length).toBeGreaterThan(5);
+    const keys = items.map((item) => `${item.meeting_date}${item.start_time}`);
+    expect(keys).toEqual([...keys].sort());
+    expect(items[0]).toMatchObject({
+      status: expect.any(String),
+      meeting_link: expect.any(String),
+    });
+  });
+
+  it('serves one meeting with its project and participants, and 404s an unknown one', async () => {
+    const token = await login('member@demo.com');
+    const detail = await call('/meetings/1', { token });
+    expect(detail.json['data'].project.name).toEqual(expect.any(String));
+    expect(detail.json['data'].participants.length).toBeGreaterThan(0);
+    expect((await call('/meetings/999', { token })).status).toBe(404);
+  });
+
+  it('lets anyone schedule a meeting, which then shows in the list and on the dashboard', async () => {
+    const token = await login('member@demo.com');
+    const before = await call('/meetings', { token });
+    const created = await call('/meetings', {
+      method: 'POST',
+      token,
+      body: {
+        title: 'New sync',
+        meeting_date: '2099-01-01',
+        start_time: '10:00',
+        end_time: '11:00',
+        meeting_link: 'https://meet.example.com/new',
+        project_id: 1,
+      },
+    });
+    expect(created.status).toBe(201);
+    const after = await call('/meetings', { token });
+    expect(after.json['data'].meta.total).toBe(before.json['data'].meta.total + 1);
+    const dashboard = await call('/dashboard', { token });
+    const titles = dashboard.json['data'].upcoming_meetings.items.map(
+      (item: { title: string }) => item.title,
+    );
+    expect(titles).toContain('New sync');
+  });
+
+  it('validates the fields like Laravel', async () => {
+    const token = await login('member@demo.com');
+    const empty = await call('/meetings', { method: 'POST', token, body: {} });
+    expect(empty.status).toBe(422);
+    expect(Object.keys(empty.json['errors'])).toEqual(
+      expect.arrayContaining(['title', 'meeting_date', 'start_time', 'end_time', 'meeting_link']),
+    );
+    const backwards = await call('/meetings', {
+      method: 'POST',
+      token,
+      body: {
+        title: 'B',
+        meeting_date: '2099-01-01',
+        start_time: '11:00',
+        end_time: '10:00',
+        meeting_link: 'https://meet.example.com/b',
+        project_id: 1,
+      },
+    });
+    expect(backwards.json['errors'].end_time).toHaveLength(1);
+    const noProject = await call('/meetings', {
+      method: 'POST',
+      token,
+      body: {
+        title: 'B',
+        meeting_date: '2099-01-01',
+        start_time: '10:00',
+        end_time: '11:00',
+        meeting_link: 'https://meet.example.com/b',
+        project_id: 999,
+      },
+    });
+    expect(noProject.json['errors'].project_id).toHaveLength(1);
+  });
+
+  it('requires a token', async () => {
+    expect((await call('/meetings')).status).toBe(401);
+  });
+});

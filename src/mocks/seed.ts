@@ -1,6 +1,7 @@
 import { DEMO_PASSWORD } from '@/shared/config/demo';
 import type {
   MockDb,
+  MockMeeting,
   MockProject,
   MockTask,
   Priority,
@@ -9,7 +10,7 @@ import type {
   TaskStatus,
 } from './types';
 
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 const DAY = 86_400_000;
 
 const iso = (time: number) => new Date(time).toISOString();
@@ -71,6 +72,44 @@ const STATUS_CYCLE: readonly TaskStatus[] = [
   'In Progress',
   'Completed',
   'Pending',
+];
+const MEETINGS: readonly [
+  string,
+  number,
+  string,
+  string,
+  number,
+  MockMeeting['status'],
+  number[],
+  string | null,
+][] = [
+  // title, days from today, from, to, project id, status, participant ids, description
+  ['Daily Standup', 0, '09:30', '09:45', 1, 'Scheduled', [2, 3, 4], 'Quick sync on blockers.'],
+  [
+    'Design Review',
+    1,
+    '14:00',
+    '15:00',
+    1,
+    'Scheduled',
+    [2, 3, 4, 5],
+    'Review the latest mockups.',
+  ],
+  ['API Design Meeting', 1, '11:00', '12:00', 2, 'Scheduled', [2, 4, 7], null],
+  [
+    'Sprint Planning',
+    2,
+    '10:00',
+    '11:00',
+    2,
+    'Scheduled',
+    [2, 4, 6, 7],
+    'Pick the next sprint scope.',
+  ],
+  ['Stakeholder Demo', 3, '15:00', '16:00', 4, 'Scheduled', [1, 2, 3, 5, 6, 7], null],
+  ['Release Sync', 4, '16:30', '17:00', 3, 'Scheduled', [1, 2, 7], 'Go/no-go for the release.'],
+  ['Frontend Retrospective', -2, '13:00', '14:00', 1, 'Completed', [3, 4, 5], null],
+  ['Vendor Call', -1, '12:00', '12:30', 3, 'Cancelled', [1, 2], 'Moved to next month.'],
 ];
 const PRIORITY_CYCLE: readonly Priority[] = ['High', 'Medium', 'Low', 'Critical', 'Medium', 'High'];
 
@@ -137,32 +176,21 @@ export function createSeed(now: Date): MockDb {
       { id: 3, name: 'Backend', description: 'APIs and data', memberIds: [6, 7] },
       { id: 4, name: 'QA', description: 'Quality and release', memberIds: [5, 4] },
     ],
-    meetings: [
-      {
-        id: 1,
-        title: 'Design Review',
-        date: day(base + DAY),
-        startTime: '14:00:00',
-        endTime: '15:00:00',
-        participantIds: [2, 3, 4, 5],
-      },
-      {
-        id: 2,
-        title: 'Sprint Planning',
-        date: day(base + 2 * DAY),
-        startTime: '10:00:00',
-        endTime: '11:00:00',
-        participantIds: [2, 4, 6, 7],
-      },
-      {
-        id: 3,
-        title: 'Release Sync',
-        date: day(base + 4 * DAY),
-        startTime: '16:30:00',
-        endTime: '17:00:00',
-        participantIds: [1, 2, 7],
-      },
-    ],
+    meetings: MEETINGS.map(
+      ([title, offset, from, to, projectId, status, participantIds, description], index) => ({
+        id: index + 1,
+        title,
+        date: day(base + offset * DAY),
+        startTime: `${from}:00`,
+        endTime: `${to}:00`,
+        projectId,
+        link: `https://meet.example.com/${title.toLowerCase().replaceAll(' ', '-')}`,
+        description,
+        status,
+        createdBy: 2,
+        participantIds,
+      }),
+    ),
     files: [
       {
         id: 1,
@@ -189,6 +217,11 @@ export function createSeed(now: Date): MockDb {
         createdAt: iso(base - 5 * DAY),
       },
     ],
-    nextIds: { user: users.length + 1, project: projects.length + 1, task: tasks.length + 1 },
+    nextIds: {
+      user: users.length + 1,
+      project: projects.length + 1,
+      task: tasks.length + 1,
+      meeting: MEETINGS.length + 1,
+    },
   };
 }
