@@ -4,7 +4,8 @@ import { cn } from '@/shared/lib/cn';
 import { SHELL_NS } from '../i18n';
 import { NAV_ITEMS } from '../model/nav-items';
 
-const pill = 'rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors';
+const pill =
+  'rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors xl:px-3 2xl:px-4';
 
 export function PrimaryNav() {
   const { t } = useTranslation(SHELL_NS);
@@ -12,7 +13,7 @@ export function PrimaryNav() {
   return (
     <nav
       aria-label={t('nav.label')}
-      className="order-last w-full min-w-0 rounded-full bg-field p-1 lg:order-none lg:w-auto"
+      className="order-last w-full min-w-0 rounded-full bg-field p-1 xl:order-none xl:w-auto"
     >
       {/* `relative` keeps the absolutely-positioned sr-only spans inside the scroll area; without it they widen the whole page. */}
       <ul className="relative flex items-center gap-1 overflow-x-auto">

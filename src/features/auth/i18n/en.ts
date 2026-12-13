@@ -82,6 +82,7 @@ export const en = {
       'This is a demo of CollabSpace. The production site is connected to the real CollabSpace API; this demo runs on sample data stored in your browser so you can explore every screen. Nothing is sent to a server.',
     adminNote:
       'Want to try the admin side? Creating a project needs a genuine administrator account on the live API, so use the Administrator or Project Manager access below to try it here.',
+    roles: { admin: 'Administrator', manager: 'Project Manager', member: 'Team Member' },
     accounts: {
       admin: 'Full access: creates projects and tasks.',
       manager: 'Creates projects and tasks.',

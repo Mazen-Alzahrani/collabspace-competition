@@ -16,4 +16,9 @@ describe('formatDay', () => {
     expect(formatDay('2026-12-12', 'en')).toBe('Dec 12, 2026');
     expect(formatDay('soon', 'en')).toBe('soon');
   });
+  it('shows Arabic dates in the Gregorian calendar with Latin digits, not Hijri', () => {
+    const text = formatDay('2026-12-12', 'ar');
+    expect(text).toContain('2026');
+    expect(text).toContain('12');
+  });
 });

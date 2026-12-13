@@ -68,7 +68,8 @@ export function ProjectOverviewChart({
               {t('chart.completed')}
             </li>
           </ul>
-          <div aria-hidden="true" className="flex gap-3">
+          {/* The time axis runs left to right in every language, so the axis labels line up with the drawn lines. */}
+          <div aria-hidden="true" dir="ltr" className="flex gap-3">
             <div className="flex h-56 flex-col-reverse justify-between text-xs text-muted">
               {scale.ticks.map((tick) => (
                 <span key={tick}>{tick}</span>

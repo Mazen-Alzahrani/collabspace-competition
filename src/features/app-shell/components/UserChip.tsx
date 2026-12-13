@@ -17,7 +17,9 @@ export function UserChip() {
         <div className="flex items-center gap-3">
           <div className="hidden text-end leading-tight sm:block">
             <p className="text-sm font-semibold">{data.user.name}</p>
-            {data.user.jobTitle && <p className="text-xs text-muted">{data.user.jobTitle}</p>}
+            {data.user.jobTitle && (
+              <p className="hidden text-xs text-muted 2xl:block">{data.user.jobTitle}</p>
+            )}
           </div>
           <Avatar name={data.user.name} src={data.user.avatarUrl} />
         </div>

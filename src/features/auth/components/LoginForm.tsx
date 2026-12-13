@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from '@tanstack/react-router';
+import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { toAppError } from '@/shared/lib/app-error';
 import { setServerErrors } from '@/shared/lib/form-errors';
@@ -18,6 +19,7 @@ interface LoginFormProps {
 export function LoginForm({ onSuccess, showResetNotice = false }: LoginFormProps) {
   const { t, fieldError, rootError } = useAuthFormText();
   const login = useLogin();
+  const submitRef = useRef<HTMLButtonElement>(null);
   const {
     register,
     handleSubmit,
@@ -74,7 +76,7 @@ export function LoginForm({ onSuccess, showResetNotice = false }: LoginFormProps
             {t('login.forgotPassword')}
           </Link>
         </div>
-        <Button type="submit" size="lg" loading={isSubmitting}>
+        <Button ref={submitRef} type="submit" size="lg" loading={isSubmitting}>
           {t('login.submit')}
         </Button>
       </form>
@@ -83,6 +85,10 @@ export function LoginForm({ onSuccess, showResetNotice = false }: LoginFormProps
           onFill={(email, password) => {
             setValue('email', email, { shouldValidate: true });
             setValue('password', password, { shouldValidate: true });
+            // The demo panel sits below the fold and the button above it: bring it into view, ready for Enter.
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+            submitRef.current?.focus({ preventScroll: true });
           }}
         />
       )}

@@ -1,3 +1,5 @@
+import { intlLocale } from '@/shared/lib/intl-locale';
+
 /** Date-only strings ("2026-12-18") are local calendar days; anything else is parsed as a timestamp. */
 export function parseApiDate(value: string): Date | null {
   const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -24,7 +26,9 @@ export function isSameDay(a: Date, b: Date): boolean {
 }
 
 export function formatShortDate(date: Date, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat(intlLocale(locale), { month: 'short', day: 'numeric' }).format(
+    date,
+  );
 }
 
 function clock(time: string): string {

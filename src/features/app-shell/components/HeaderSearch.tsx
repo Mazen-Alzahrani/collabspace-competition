@@ -7,7 +7,7 @@ export function HeaderSearch() {
   const { t } = useTranslation(SHELL_NS);
 
   return (
-    <label className="relative hidden w-64 lg:block">
+    <label className="relative hidden max-w-64 min-w-32 flex-1 lg:block">
       <span className="sr-only">{t('search.label')}</span>
       <SearchIcon className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-foreground" />
       <input
