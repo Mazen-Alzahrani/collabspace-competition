@@ -10,7 +10,9 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
   resolve: { tsconfigPaths: true },
   // Compile-time switch: when false, the whole mock layer (msw included) is dropped from the bundle.
-  define: { __MOCK__: JSON.stringify(loadEnv(mode, process.cwd(), 'VITE_')['VITE_MOCK'] === 'true') },
+  define: {
+    __MOCK__: JSON.stringify(loadEnv(mode, process.cwd(), 'VITE_')['VITE_MOCK'] === 'true'),
+  },
   build: { sourcemap: 'hidden', target: 'es2022' },
   server: {
     port: 5173,
