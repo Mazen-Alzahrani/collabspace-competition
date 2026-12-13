@@ -16,7 +16,7 @@ export function AppHeader() {
           {t('appName')}
         </Link>
         <PrimaryNav />
-        <div className="ms-auto flex items-center gap-2 sm:gap-4">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3">
           <HeaderSearch />
           <LanguageSwitcher />
           <NotificationsButton />
