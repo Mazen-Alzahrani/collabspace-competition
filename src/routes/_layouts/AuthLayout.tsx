@@ -1,5 +1,6 @@
 import { Outlet } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { LanguageSwitcher } from '@/features/app-shell';
 import { AUTH_NS } from '@/features/auth';
 
 export function AuthLayout() {
@@ -10,7 +11,10 @@ export function AuthLayout() {
         <p className="text-xl font-semibold">{t('appName', { ns: 'common' })}</p>
         <p className="max-w-sm text-3xl leading-snug font-semibold">{t('brand.tagline')}</p>
       </aside>
-      <main id="main" className="flex items-center justify-center px-6 py-12">
+      <main id="main" className="relative flex items-center justify-center px-6 py-12">
+        <div className="absolute end-4 top-4">
+          <LanguageSwitcher />
+        </div>
         <div className="w-full max-w-md rounded-card border border-border bg-surface p-8 shadow-sm sm:p-10">
           <Outlet />
         </div>

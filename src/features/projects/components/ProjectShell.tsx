@@ -127,7 +127,9 @@ export function ProjectShell({ projectId, children }: { projectId: number; child
             <Link to="/projects" className="hover:text-foreground hover:underline">
               {t('title')}
             </Link>
-            <span aria-hidden="true"> › </span>
+            <span aria-hidden="true" className="mx-1 inline-block rtl:-scale-x-100">
+              ›
+            </span>
             <span aria-current="page" className="text-foreground">
               {data.name}
             </span>
