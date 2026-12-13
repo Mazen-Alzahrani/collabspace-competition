@@ -45,7 +45,9 @@ test('wrong demo credentials show an error on the form', async ({ page }) => {
   await page.getByLabel('Email').fill('pm@demo.com');
   await page.getByLabel('Password', { exact: true }).fill('wrong-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('alert').first()).toBeVisible();
+  // The server's field error shows under the email field and the input is marked invalid.
+  await expect(page.getByLabel('Email')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByText('These credentials do not match our records.')).toBeVisible();
   await expect(page).toHaveURL(/\/login/);
 });
 
@@ -68,7 +70,7 @@ test('a project manager creates a project and a task, then moves the task', asyn
   await page.getByLabel('Project', { exact: true }).selectOption({ label: 'E2E Project' });
   await page.getByRole('button', { name: 'Create task' }).click();
   await expect(page).toHaveURL(/\/tasks/);
-  await expect(page.getByText('E2E Task')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'E2E Task' })).toBeVisible();
 
   // Move it; the change survives a reload because the demo database is persisted.
   const move = page.getByLabel('Move "E2E Task" to');
