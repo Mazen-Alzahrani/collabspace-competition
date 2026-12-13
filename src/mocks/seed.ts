@@ -2,6 +2,7 @@ import { DEMO_PASSWORD } from '@/shared/config/demo';
 import type {
   MockDb,
   MockMeeting,
+  MockNotification,
   MockProject,
   MockTask,
   Priority,
@@ -10,7 +11,7 @@ import type {
   TaskStatus,
 } from './types';
 
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 const DAY = 86_400_000;
 
 const iso = (time: number) => new Date(time).toISOString();
@@ -24,6 +25,16 @@ const PEOPLE: readonly [string, string, string, Role][] = [
   ['Nora Tester', 'nora@demo.com', 'QA Engineer', 'Team Member'],
   ['Yousef Data', 'yousef@demo.com', 'Data Engineer', 'Team Member'],
   ['Huda Lead', 'huda@demo.com', 'Tech Lead', 'Team Member'],
+];
+
+const NOTIFICATIONS: readonly [MockNotification['type'], string, string, number, boolean][] = [
+  // type, title, message, hours ago, already read
+  ['task', 'New task assigned', 'You were assigned "User Research Analysis".', 2, false],
+  ['meeting', 'Meeting starts soon', 'Daily Standup starts in 15 minutes.', 5, false],
+  ['project', 'Project updated', 'The deadline of "Alpha" was moved by a week.', 27, false],
+  ['task', 'Task completed', '"Design System Updates" was marked as completed.', 50, true],
+  ['meeting', 'New meeting scheduled', 'Design Review was added to your calendar.', 76, true],
+  ['project', 'You joined a project', 'You are now a member of "SepetGo".', 120, true],
 ];
 
 const PROJECTS: readonly [string, string, ProjectStatus, Priority, number, number][] = [
@@ -183,6 +194,17 @@ export function createSeed(now: Date): MockDb {
       { id: 3, name: 'Backend', description: 'APIs and data', memberIds: [6, 7] },
       { id: 4, name: 'QA', description: 'Quality and release', memberIds: [5, 4] },
     ],
+    notifications: users.flatMap((user) =>
+      NOTIFICATIONS.map(([type, title, message, hoursAgo, read], index) => ({
+        id: `n-${user.id}-${index + 1}`,
+        userId: user.id,
+        type,
+        title,
+        message,
+        createdAt: iso(base - hoursAgo * 3_600_000),
+        readAt: read ? iso(base - (hoursAgo - 1) * 3_600_000) : null,
+      })),
+    ),
     meetings: MEETINGS.map(
       ([title, offset, from, to, projectId, status, participantIds, description], index) => ({
         id: index + 1,

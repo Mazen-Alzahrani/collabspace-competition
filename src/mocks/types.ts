@@ -74,6 +74,17 @@ export interface MockMeeting {
   participantIds: number[];
 }
 
+export interface MockNotification {
+  /** A string, like the real API's notification ids. */
+  id: string;
+  userId: number;
+  type: 'task' | 'meeting' | 'project';
+  title: string;
+  message: string;
+  createdAt: string;
+  readAt: string | null;
+}
+
 interface MockFile {
   id: number;
   name: string;
@@ -91,5 +102,6 @@ export interface MockDb {
   teams: MockTeam[];
   meetings: MockMeeting[];
   files: MockFile[];
+  notifications: MockNotification[];
   nextIds: { user: number; project: number; task: number; meeting: number };
 }

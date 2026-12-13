@@ -1,0 +1,22 @@
+export const ar = {
+  title: 'الإشعارات',
+  loadError: 'تعذّر تحميل الإشعارات.',
+  empty: 'اطّلعت على كل شيء. لا جديد.',
+  markAll: 'تعليم الكل كمقروء',
+  markRead: 'تعليم كمقروء',
+  markReadFor: 'تعليم كمقروء: {{title}}',
+  remove: 'حذف',
+  removeFor: 'حذف الإشعار: {{title}}',
+  unread: 'غير مقروء',
+  actionError: 'تعذّر تحديث الإشعار. حاول مرة أخرى.',
+  list: 'إشعاراتك',
+  bell: {
+    label: 'الإشعارات',
+    unread_zero: 'الإشعارات، لا غير مقروء',
+    unread_one: 'الإشعارات، واحد غير مقروء',
+    unread_two: 'الإشعارات، اثنان غير مقروءين',
+    unread_few: 'الإشعارات، {{count}} غير مقروءة',
+    unread_many: 'الإشعارات، {{count}} غير مقروء',
+    unread_other: 'الإشعارات، {{count}} غير مقروء',
+  },
+} as const;

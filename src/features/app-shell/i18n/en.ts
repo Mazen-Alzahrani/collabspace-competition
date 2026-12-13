@@ -11,7 +11,6 @@ export const en = {
     comingSoon: '(coming soon)',
   },
   search: { label: 'Search', placeholder: 'Search' },
-  notifications: { label: 'Notifications' },
   account: { menu: 'Account menu', profile: 'My profile' },
   user: { loadError: 'Could not load your profile.' },
   demo: {

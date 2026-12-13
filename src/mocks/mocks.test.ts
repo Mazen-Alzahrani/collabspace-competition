@@ -454,3 +454,55 @@ describe('demo profile', () => {
     expect(response.status).toBe(401);
   });
 });
+
+describe('demo notifications', () => {
+  it("lists the caller's notifications newest first, with meta next to data", async () => {
+    const token = await login('member@demo.com');
+    const { status, json } = await call('/notifications', { token });
+    expect(status).toBe(200);
+    expect(Array.isArray(json['data'])).toBe(true);
+    expect(json['data'][0]).toMatchObject({ id: expect.any(String), is_read: false });
+    const times = json['data'].map((item: Json) => item['created_at'] as string);
+    expect(times).toEqual([...times].sort((a, b) => b.localeCompare(a)));
+    expect(json['meta']).toMatchObject({ current_page: 1, unread_count: 3 });
+  });
+
+  it('counts unread and updates the count after marking one as read', async () => {
+    const token = await login('member@demo.com');
+    expect((await call('/notifications/unread-count', { token })).json['data']).toEqual({
+      unread_count: 3,
+    });
+    const first = (await call('/notifications', { token })).json['data'][0].id as string;
+    const read = await call(`/notifications/${first}/read`, { method: 'PATCH', token });
+    expect(read.json['data']).toMatchObject({ id: first, is_read: true });
+    expect((await call('/notifications/unread-count', { token })).json['data']).toEqual({
+      unread_count: 2,
+    });
+  });
+
+  it('marks all as read and says how many it changed', async () => {
+    const token = await login('member@demo.com');
+    const { json } = await call('/notifications/mark-all-read', { method: 'POST', token });
+    expect(json['data']).toEqual({ marked_count: 3 });
+    expect((await call('/notifications/unread-count', { token })).json['data']).toEqual({
+      unread_count: 0,
+    });
+  });
+
+  it("deletes one, and 404s another user's notification and an unknown one", async () => {
+    const token = await login('member@demo.com');
+    const list = (await call('/notifications', { token })).json['data'] as Json[];
+    const otherId = 'n-1-1'; // belongs to the first user, not to this one
+    expect((await call(`/notifications/${otherId}`, { method: 'DELETE', token })).status).toBe(404);
+    expect((await call('/notifications/nope/read', { method: 'PATCH', token })).status).toBe(404);
+    expect(
+      (await call(`/notifications/${list[0]?.['id']}`, { method: 'DELETE', token })).status,
+    ).toBe(200);
+    expect((await call('/notifications', { token })).json['data']).toHaveLength(list.length - 1);
+  });
+
+  it('requires a token', async () => {
+    expect((await call('/notifications')).status).toBe(401);
+    expect((await call('/notifications/unread-count')).status).toBe(401);
+  });
+});

@@ -189,6 +189,15 @@ const editProfileRoute = createRoute({
   ),
 });
 
+const notificationsRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: 'notifications',
+  component: lazyRouteComponent(
+    () => import('@/routes/notifications/NotificationsRoute'),
+    'NotificationsRoute',
+  ),
+});
+
 const routeTree = rootRoute.addChildren([
   guestLayout.addChildren([loginRoute, registerRoute, forgotPasswordRoute]),
   appLayout.addChildren([
@@ -203,6 +212,7 @@ const routeTree = rootRoute.addChildren([
     meetingRoute,
     profileRoute,
     editProfileRoute,
+    notificationsRoute,
   ]),
 ]);
 

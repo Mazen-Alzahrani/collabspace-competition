@@ -121,6 +121,24 @@ describe('AppShell', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('links the bell to the notifications page and shows how many are unread', async () => {
+    meOk();
+    server.use(
+      http.get(`${API}/notifications/unread-count`, () =>
+        HttpResponse.json({ success: true, message: 'ok', data: { unread_count: 3 } }),
+      ),
+    );
+    renderShell();
+    const bell = await screen.findByRole('link', { name: 'Notifications, 3 unread' });
+    expect(bell).toHaveAttribute('href', '/notifications');
+  });
+
+  it('shows the bell without a count when nothing is unread', async () => {
+    meOk();
+    renderShell();
+    expect(await screen.findByRole('link', { name: 'Notifications' })).toBeInTheDocument();
+  });
+
   it('folds the bell, name and sign-out into one avatar menu on a phone', async () => {
     meOk();
     // jsdom has no matchMedia: pretend the screen is narrower than `sm`.
@@ -131,7 +149,7 @@ describe('AppShell', () => {
     }));
     renderShell();
     const menu = await screen.findByRole('button', { name: 'Account menu' });
-    expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Notifications' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
     await userEvent.click(menu);
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled();

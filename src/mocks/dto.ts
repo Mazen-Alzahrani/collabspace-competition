@@ -1,5 +1,12 @@
 import { getDb } from './db';
-import type { MockDb, MockMeeting, MockProject, MockTask, MockUser } from './types';
+import type {
+  MockDb,
+  MockMeeting,
+  MockNotification,
+  MockProject,
+  MockTask,
+  MockUser,
+} from './types';
 
 /** Builders that turn the demo db into the API's snake_case response shapes. */
 
@@ -159,3 +166,14 @@ export function projectDetail(project: MockProject) {
     creator: creator ? { id: creator.id, name: creator.name, email: creator.email } : null,
   };
 }
+
+export const notificationDto = (notification: MockNotification) => ({
+  id: notification.id,
+  type: notification.type,
+  title: notification.title,
+  message: notification.message,
+  data: [],
+  is_read: notification.readAt !== null,
+  read_at: notification.readAt,
+  created_at: notification.createdAt,
+});

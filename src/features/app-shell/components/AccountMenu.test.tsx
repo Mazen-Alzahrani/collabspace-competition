@@ -42,7 +42,7 @@ describe('AccountMenu', () => {
     expect(screen.queryByText('Sara Ali')).not.toBeInTheDocument();
   });
 
-  it('opens with the name, a notifications entry that is not built yet, and sign out', async () => {
+  it('opens with the name, a notifications link, and sign out', async () => {
     meOk();
     renderWithRouter(<AccountMenu />);
     await ready();
@@ -51,7 +51,10 @@ describe('AccountMenu', () => {
     expect(trigger()).toHaveAttribute('aria-expanded', 'true');
     expect(await screen.findByText('Sara Ali')).toBeInTheDocument();
     expect(screen.getByText('Designer')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Notifications/ })).toBeDisabled();
+    expect(screen.getByRole('link', { name: /Notifications/ })).toHaveAttribute(
+      'href',
+      '/notifications',
+    );
     expect(screen.getByRole('link', { name: 'My profile' })).toHaveAttribute('href', '/profile');
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled();
     expect(trigger()).toHaveAttribute('aria-controls');
@@ -105,7 +108,9 @@ describe('AccountMenu', () => {
     await userEvent.click(trigger());
     await userEvent.tab();
     expect(screen.getByRole('link', { name: 'My profile' })).toHaveFocus();
-    await userEvent.tab(); // Notifications is disabled, so the next stop is Sign out
+    await userEvent.tab();
+    expect(screen.getByRole('link', { name: /Notifications/ })).toHaveFocus();
+    await userEvent.tab();
     expect(screen.getByRole('button', { name: 'Sign out' })).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();

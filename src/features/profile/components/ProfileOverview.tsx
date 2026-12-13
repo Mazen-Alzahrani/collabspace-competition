@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CurrentUserData } from '@/features/auth';
+import { formatAgo } from '@/shared/lib/dates';
 import { PROFILE_NS } from '../i18n';
-import { formatAgo } from '../model/format';
 
 export function ProfileOverview({ data }: { data: CurrentUserData }) {
   const { t, i18n } = useTranslation(PROFILE_NS);
