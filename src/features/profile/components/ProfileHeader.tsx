@@ -19,15 +19,16 @@ function Stat({
   tone: string;
 }) {
   return (
-    <div className="relative rounded-2xl bg-surface p-4 shadow-sm">
-      <dt className="pe-14 text-sm">{label}</dt>
-      <dd className="mt-4 text-3xl font-semibold">{value}</dd>
+    <div className="relative flex flex-col rounded-2xl bg-surface p-4 shadow-sm">
+      {/* On a phone the icon sits above the text; from `sm` it moves to the corner. */}
       <span
         aria-hidden="true"
-        className={`absolute end-4 top-4 inline-flex size-12 items-center justify-center rounded-full ${tone}`}
+        className={`order-first mb-3 inline-flex size-10 items-center justify-center self-start rounded-full sm:absolute sm:end-4 sm:top-4 sm:mb-0 sm:size-12 ${tone}`}
       >
         {icon}
       </span>
+      <dt className="text-sm break-words sm:pe-14">{label}</dt>
+      <dd className="mt-2 text-3xl font-semibold sm:mt-4">{value}</dd>
     </div>
   );
 }
