@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+/// <reference types="node" />
+import { File as NodeFile } from 'node:buffer';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEMO_OTP, DEMO_PASSWORD } from '@/shared/config/demo';
 import { server } from '@/test/msw/server';
 import { DEMO_ERROR_KEY, latency } from './api';
@@ -384,6 +386,11 @@ async function submitProfile(
 }
 
 describe('demo profile', () => {
+  // jsdom replaces `File`, and on newer Node versions the multipart parser behind `request.formData()`
+  // builds file parts with the global `File`, so an uploaded file fails to parse. Use Node's own.
+  const withNodeFile = () => vi.stubGlobal('File', NodeFile);
+  afterEach(() => vi.unstubAllGlobals());
+
   it('returns the profile fields and the recent activity with /auth/me', async () => {
     const token = await login('member@demo.com');
     const { json } = await call('/auth/me', { token });
@@ -455,6 +462,7 @@ describe('demo profile', () => {
   });
 
   it('accepts a small image as the avatar, then removes it', async () => {
+    withNodeFile();
     const token = await login('member@demo.com');
     const image = { type: 'image/png', content: 'abc' };
     // Compared as a whole so a failure prints the server's answer, not only the status.
@@ -466,6 +474,7 @@ describe('demo profile', () => {
   });
 
   it('refuses an avatar that is not an image or is too big for the demo storage', async () => {
+    withNodeFile();
     const token = await login('member@demo.com');
     const pdf = { type: 'application/pdf', content: 'abcde' };
     const big = { type: 'image/png', content: 'a'.repeat(150_001) };
