@@ -457,7 +457,8 @@ describe('demo profile', () => {
   it('accepts a small image as the avatar, then removes it', async () => {
     const token = await login('member@demo.com');
     const image = { type: 'image/png', content: 'abc' };
-    expect((await submitProfile(token, { avatar: image })).status).toBe(200);
+    // Compared as a whole so a failure prints the server's answer, not only the status.
+    expect(await submitProfile(token, { avatar: image })).toMatchObject({ status: 200 });
     const saved = (await call('/auth/me', { token })).json['data'].user.avatar_url as string;
     expect(saved).toMatch(/^data:image\/png;base64,/);
     expect((await call('/auth/profile/avatar', { method: 'DELETE', token })).status).toBe(200);
@@ -468,8 +469,14 @@ describe('demo profile', () => {
     const token = await login('member@demo.com');
     const pdf = { type: 'application/pdf', content: 'abcde' };
     const big = { type: 'image/png', content: 'a'.repeat(150_001) };
-    expect((await submitProfile(token, { avatar: pdf })).json['errors']['avatar']).toHaveLength(1);
-    expect((await submitProfile(token, { avatar: big })).status).toBe(422);
+    expect(await submitProfile(token, { avatar: pdf })).toMatchObject({
+      status: 422,
+      json: { errors: { avatar: [expect.any(String)] } },
+    });
+    expect(await submitProfile(token, { avatar: big })).toMatchObject({
+      status: 422,
+      json: { errors: { avatar: [expect.any(String)] } },
+    });
   });
 
   it('requires a token', async () => {
