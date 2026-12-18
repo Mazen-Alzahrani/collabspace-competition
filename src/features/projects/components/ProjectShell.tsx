@@ -85,13 +85,14 @@ function Tabs({ projectId }: { projectId: number }) {
           </Link>
         </li>
         <li>
-          <span
-            aria-disabled="true"
-            className={cn(tab, 'cursor-not-allowed border-transparent text-muted')}
+          <Link
+            to="/projects/$projectId/files"
+            params={params}
+            className={cn(tab, idle)}
+            activeProps={{ className: cn(tab, active) }}
           >
             {t('detail.tabs.files')}
-            <span className="sr-only"> {t('detail.tabs.comingSoon')}</span>
-          </span>
+          </Link>
         </li>
       </ul>
     </nav>

@@ -1,7 +1,7 @@
 import { http } from 'msw';
 import { getDb } from '../db';
 import { authenticate, BASE, forcedError, ok, wait } from '../api';
-import { findUser, progressOf, tasksOf, taskDto } from '../dto';
+import { findUser, formatBytes, progressOf, tasksOf, taskDto } from '../dto';
 import type { MockDb } from '../types';
 
 const DAY = 86_400_000;
@@ -187,14 +187,17 @@ export const dashboardHandlers = [
         })),
       },
       recent_files: section(
-        db.files.map((file) => ({
-          id: file.id,
-          name: file.name,
-          mime_type: file.mimeType,
-          file_size_formatted: file.sizeLabel,
-          uploaded_by: person(db, file.uploadedBy)[0] ?? null,
-          created_at: file.createdAt,
-        })),
+        [...db.files]
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+          .slice(0, 5)
+          .map((file) => ({
+            id: file.id,
+            name: file.name,
+            mime_type: file.mimeType,
+            file_size_formatted: formatBytes(file.sizeBytes),
+            uploaded_by: person(db, file.uploadedBy)[0] ?? null,
+            created_at: file.createdAt,
+          })),
       ),
     });
   }),

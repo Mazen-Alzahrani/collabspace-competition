@@ -111,7 +111,42 @@ async function request<S extends z.ZodType>(
   return result.data as z.output<S>;
 }
 
+/**
+ * Downloads a file as a Blob. A plain link cannot carry the Bearer token, so files are fetched
+ * here and handed to the browser as an object URL by the caller.
+ */
+async function download(
+  path: string,
+  options: Pick<RequestOptions, 'signal' | 'query'> = {},
+): Promise<Blob> {
+  const headers = new Headers();
+  const token = hooks.getToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path, options.query), {
+      headers,
+      ...(options.signal && { signal: options.signal }),
+    });
+  } catch (cause) {
+    if (cause instanceof DOMException && cause.name === 'AbortError') throw cause;
+    throw new ApiError(0, 'Network request failed');
+  }
+
+  if (!response.ok) {
+    if (response.status === 401) hooks.onUnauthorized();
+    const parsed = errorBodySchema.safeParse(await readJson(response));
+    throw new ApiError(
+      response.status,
+      (parsed.success ? parsed.data.message : undefined) ?? response.statusText,
+    );
+  }
+  return response.blob();
+}
+
 export const http = {
+  download,
   get: <S extends z.ZodType>(path: string, schema: S, options?: RequestOptions) =>
     request('GET', path, schema, options),
   post: <S extends z.ZodType>(path: string, schema: S, options?: RequestOptions) =>

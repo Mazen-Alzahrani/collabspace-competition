@@ -15,7 +15,7 @@ export const notificationListQueryOptions = () =>
   });
 
 /** No realtime channel is confirmed, so the badge polls (only while the tab is visible). */
-export const unreadCountQueryOptions = () =>
+const unreadCountQueryOptions = () =>
   queryOptions({
     queryKey: notificationKeys.unread(),
     queryFn: ({ signal }) => notificationsApi.unreadCount(signal),

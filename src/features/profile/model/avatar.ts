@@ -1,4 +1,4 @@
-export const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
+const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 /** The OpenAPI gives no limit, so this is ours: big enough for a photo, small enough to upload quickly. */
 export const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 

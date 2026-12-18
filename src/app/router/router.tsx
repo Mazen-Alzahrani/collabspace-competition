@@ -132,6 +132,24 @@ const projectTasksRoute = createRoute({
   ),
 });
 
+const projectFilesRoute = createRoute({
+  getParentRoute: () => projectLayoutRoute,
+  path: 'files',
+  component: lazyRouteComponent(
+    () => import('@/routes/projects/ProjectFilesRoute'),
+    'ProjectFilesRoute',
+  ),
+});
+
+const projectFileNewRoute = createRoute({
+  getParentRoute: () => projectLayoutRoute,
+  path: 'files/new',
+  component: lazyRouteComponent(
+    () => import('@/routes/projects/ProjectFileNewRoute'),
+    'ProjectFileNewRoute',
+  ),
+});
+
 const tasksRoute = createRoute({
   getParentRoute: () => appLayout,
   path: 'tasks',
@@ -204,7 +222,13 @@ const routeTree = rootRoute.addChildren([
     dashboardRoute,
     projectsRoute,
     newProjectRoute,
-    projectLayoutRoute.addChildren([projectOverviewRoute, projectTasksRoute, projectTeamsRoute]),
+    projectLayoutRoute.addChildren([
+      projectOverviewRoute,
+      projectTasksRoute,
+      projectTeamsRoute,
+      projectFilesRoute,
+      projectFileNewRoute,
+    ]),
     tasksRoute,
     newTaskRoute,
     meetingsRoute,

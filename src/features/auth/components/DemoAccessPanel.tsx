@@ -13,18 +13,18 @@ export function DemoAccessPanel({ onFill }: DemoAccessPanelProps) {
   return (
     <section
       aria-labelledby="demo-access-title"
-      className="flex flex-col gap-3 rounded-xl border border-primary bg-primary-soft p-4 text-sm"
+      className="flex flex-col gap-3 rounded-xl border border-primary bg-primary-soft p-4 text-sm break-words"
     >
       <h2 id="demo-access-title" className="text-base font-semibold">
         {t('demo.title')}
       </h2>
       <p>{t('demo.intro')}</p>
       <p className="font-medium">{t('demo.adminNote')}</p>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex min-w-0 flex-col gap-2">
         {DEMO_ACCOUNTS.map((account) => (
           <li
             key={account.id}
-            className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-2"
+            className="flex min-w-0 items-center justify-between gap-3 rounded-lg bg-surface px-3 py-2"
           >
             <div className="min-w-0">
               <p className="font-medium">{t(`demo.roles.${account.id}`)}</p>

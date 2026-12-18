@@ -7,6 +7,7 @@ export {
   BriefcaseIcon,
   CalendarIcon,
   ClockIcon,
+  DownloadIcon,
   GearIcon,
   SearchIcon,
   UserIcon,

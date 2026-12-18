@@ -1,0 +1,28 @@
+export const ar = {
+  recent: 'أحدث الملفات',
+  all: 'كل الملفات',
+  upload: 'رفع ملف',
+  list: 'ملفات هذا المشروع',
+  loadError: 'تعذّر تحميل ملفات هذا المشروع.',
+  empty: 'لا توجد ملفات بعد. ارفع أول ملف.',
+  truncated: 'تُعرض أحدث الملفات فقط. الملفات الأقدم غير مدرجة هنا.',
+  by: 'بواسطة {{name}}',
+  unknownUploader: 'غير معروف',
+  download: 'تنزيل {{name}}',
+  downloadError: 'تعذّر تنزيل "{{name}}". حاول مرة أخرى.',
+  type: { file: 'ملف' },
+  create: {
+    title: 'رفع ملف',
+    intro: 'يُضاف الملف إلى هذا المشروع.',
+    submit: 'رفع',
+    back: 'العودة إلى الملفات',
+    fields: { file: 'الملف', name: 'الاسم (اختياري)' },
+    placeholders: { name: 'يظهر بدل اسم الملف' },
+    hints: { file: 'حتى 20 ميجابايت.' },
+  },
+  validation: {
+    fileRequired: 'اختر ملفًا لرفعه.',
+    fileTooLarge: 'حجم الملف أكبر من 20 ميجابايت.',
+    nameMax: 'يجب ألا يزيد الاسم عن 255 حرفًا.',
+  },
+} as const;

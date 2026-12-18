@@ -42,7 +42,7 @@ export const meetingDto = (
   ...overrides,
 });
 
-export const sampleMeetings = () => [
+const sampleMeetings = () => [
   meetingDto(1, 'Daily Standup', '2026-12-13', '09:30:00', '09:45:00'),
   meetingDto(2, 'Design Review', '2026-12-14', '14:00:00', '15:00:00'),
   meetingDto(3, 'Vendor Call', '2026-12-15', '12:00:00', '12:30:00', { status: 'Cancelled' }),

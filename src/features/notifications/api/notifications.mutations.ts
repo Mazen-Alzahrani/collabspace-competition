@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { toAppError } from '@/shared/lib/app-error';
+import { toAppError, type AppError } from '@/shared/lib/app-error';
 import { notificationsApi } from './notifications.api';
 import { notificationKeys } from './notifications.queries';
 
@@ -8,7 +8,7 @@ function useNotificationAction<TVariables, TResult>(
   action: (input: TVariables) => Promise<TResult>,
 ) {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useMutation<TResult, AppError, TVariables>({
     mutationFn: async (input: TVariables) => {
       try {
         return await action(input);

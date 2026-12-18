@@ -1,4 +1,4 @@
-export const MEETING_STATUSES = ['Scheduled', 'Completed', 'Cancelled'] as const;
+const MEETING_STATUSES = ['Scheduled', 'Completed', 'Cancelled'] as const;
 export type MeetingStatus = (typeof MEETING_STATUSES)[number];
 
 export function isMeetingStatus(value: string): value is MeetingStatus {
