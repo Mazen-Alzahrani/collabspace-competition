@@ -164,3 +164,26 @@ test('the bell shows unread notifications and the page marks them read', async (
     page.getByRole('banner').getByRole('link', { name: /^Notifications/ }),
   ).toHaveAccessibleName('Notifications');
 });
+
+test('a member downloads a project file and uploads a new one', async ({ page }) => {
+  await signInAs(page, 'Team Member');
+  await page.goto('/projects/1/files');
+  await expect(page.getByRole('heading', { name: 'Recent Files' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'All Files' })).toBeVisible();
+
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download Design mockups.pdf' }).first().click();
+  expect((await downloading).suggestedFilename()).toBe('Design mockups.pdf');
+
+  await page.getByRole('link', { name: 'Upload File' }).click();
+  await expect(page).toHaveURL('/projects/1/files/new');
+  await page.getByLabel('File', { exact: true }).setInputFiles({
+    name: 'E2E plan.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('plan'),
+  });
+  await page.getByRole('button', { name: 'Upload' }).click();
+
+  await expect(page).toHaveURL('/projects/1/files');
+  await expect(page.getByRole('button', { name: 'Download E2E plan.pdf' }).first()).toBeVisible();
+});

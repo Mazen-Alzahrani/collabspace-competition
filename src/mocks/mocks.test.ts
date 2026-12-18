@@ -349,6 +349,8 @@ describe('demo meetings', () => {
 
 interface Upload {
   type: string;
+  /** The file name the browser would send (default "file"). */
+  filename?: string;
   /** Plain ASCII: the body is built by hand (see below). */
   content: string;
 }
@@ -358,7 +360,8 @@ interface Upload {
  * Node's fetch, which fails with "content-length mismatch" on some Node versions when the body comes
  * from jsdom; a text body behaves the same everywhere.
  */
-async function submitProfile(
+async function submitMultipart(
+  path: string,
   token: string,
   fields: Record<string, string | Upload>,
   method = 'POST',
@@ -370,10 +373,10 @@ async function submitProfile(
     body +=
       typeof value === 'string'
         ? `Content-Disposition: form-data; name="${key}"\r\n\r\n${value}\r\n`
-        : `Content-Disposition: form-data; name="${key}"; filename="file"\r\nContent-Type: ${value.type}\r\n\r\n${value.content}\r\n`;
+        : `Content-Disposition: form-data; name="${key}"; filename="${value.filename ?? 'file'}"\r\nContent-Type: ${value.type}\r\n\r\n${value.content}\r\n`;
   }
   body += `--${boundary}--\r\n`;
-  const response = await fetch(`${API}/auth/profile`, {
+  const response = await fetch(`${API}${path}`, {
     method,
     headers: {
       Accept: 'application/json',
@@ -384,6 +387,9 @@ async function submitProfile(
   });
   return { status: response.status, json: (await response.json()) as Json };
 }
+
+const submitProfile = (token: string, fields: Record<string, string | Upload>, method = 'POST') =>
+  submitMultipart('/auth/profile', token, fields, method);
 
 describe('demo profile', () => {
   // jsdom replaces `File`, and on newer Node versions the multipart parser behind `request.formData()`
@@ -543,5 +549,88 @@ describe('demo notifications', () => {
   it('requires a token', async () => {
     expect((await call('/notifications')).status).toBe(401);
     expect((await call('/notifications/unread-count')).status).toBe(401);
+  });
+});
+
+describe('demo files', () => {
+  // Same reason as the profile tests: file parts need Node's own `File` to be parsed.
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('lists the files of one project, newest first, in the FileAttachmentResource shape', async () => {
+    const token = await login('member@demo.com');
+    const { status, json } = await call('/files?project_id=1', { token });
+    expect(status).toBe(200);
+    const files = json['data'].data as Json[];
+    expect(files).toHaveLength(5);
+    expect(files.every((file) => file['project_id'] === 1)).toBe(true);
+    const dates = files.map((file) => String(file['created_at']));
+    expect(dates).toEqual([...dates].sort((a, b) => b.localeCompare(a)));
+    expect(files[0]).toMatchObject({
+      name: 'Design mockups.pdf',
+      file_size_formatted: '6.4 MB',
+      uploaded_by: 'Sara Member',
+      project: { id: 1, name: 'Atlas Redesign' },
+    });
+  });
+
+  it('lists every file when no project is given, and counts files per project', async () => {
+    const token = await login('member@demo.com');
+    expect((await call('/files', { token })).json['data'].meta.total).toBe(8);
+    expect((await call('/projects/2', { token })).json['data'].counts.files).toBe(2);
+  });
+
+  it('uploads a file to a project and shows it first in that project', async () => {
+    vi.stubGlobal('File', NodeFile);
+    const token = await login('member@demo.com');
+    const result = await submitMultipart('/files', token, {
+      file: { type: 'application/pdf', filename: 'Plan.pdf', content: 'abc' },
+      project_id: '3',
+      name: 'Launch plan.pdf',
+    });
+    expect(result).toMatchObject({
+      status: 201,
+      json: { data: { name: 'Launch plan.pdf', project_id: 3, file_size: 3 } },
+    });
+    const list = (await call('/files?project_id=3', { token })).json['data'].data as Json[];
+    expect(list[0]).toMatchObject({ name: 'Launch plan.pdf' });
+  });
+
+  it('keeps the file name when no name is sent, and refuses a missing file or project', async () => {
+    vi.stubGlobal('File', NodeFile);
+    const token = await login('member@demo.com');
+    expect(
+      await submitMultipart('/files', token, {
+        file: { type: 'image/png', filename: 'logo.png', content: 'abc' },
+        project_id: '1',
+      }),
+    ).toMatchObject({ status: 201, json: { data: { name: 'logo.png' } } });
+    expect(await submitMultipart('/files', token, { project_id: '1' })).toMatchObject({
+      status: 422,
+      json: { errors: { file: [expect.any(String)] } },
+    });
+    expect(
+      await submitMultipart('/files', token, {
+        file: { type: 'image/png', content: 'abc' },
+        project_id: '999',
+      }),
+    ).toMatchObject({ status: 422, json: { errors: { project_id: [expect.any(String)] } } });
+  });
+
+  it('downloads a placeholder with a file name, and answers 404 for an unknown file', async () => {
+    const token = await login('member@demo.com');
+    const response = await fetch(`${API}/files/1/download`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Disposition')).toContain('Design mockups.pdf');
+    expect(await response.text()).toContain('Design mockups.pdf');
+    const missing = await fetch(`${API}/files/999/download`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    expect(missing.status).toBe(404);
+  });
+
+  it('requires a token', async () => {
+    expect((await call('/files')).status).toBe(401);
   });
 });

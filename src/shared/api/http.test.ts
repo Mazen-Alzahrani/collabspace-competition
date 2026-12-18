@@ -92,4 +92,33 @@ describe('http client', () => {
     });
     expect(logError).toHaveBeenCalledOnce();
   });
+  describe('download', () => {
+    it('returns the body as a Blob and sends the Bearer token', async () => {
+      let authHeader: string | null = null;
+      server.use(
+        mswHttp.get(`${API}/files/7/download`, ({ request }) => {
+          authHeader = request.headers.get('Authorization');
+          return new HttpResponse('hello', {
+            headers: { 'Content-Type': 'application/octet-stream' },
+          });
+        }),
+      );
+      configureHttp({ getToken: () => 'abc123' });
+      const blob = await http.download('/files/7/download');
+      configureHttp({ getToken: () => null });
+      expect(authHeader).toBe('Bearer abc123');
+      await expect(blob.text()).resolves.toBe('hello');
+    });
+
+    it('maps an error status to ApiError with the server message', async () => {
+      server.use(
+        mswHttp.get(`${API}/files/9/download`, () =>
+          HttpResponse.json({ success: false, message: 'File not found.' }, { status: 404 }),
+        ),
+      );
+      const error = await http.download('/files/9/download').catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error).toMatchObject({ status: 404, message: 'File not found.' });
+    });
+  });
 });

@@ -1,0 +1,28 @@
+export const en = {
+  recent: 'Recent Files',
+  all: 'All Files',
+  upload: 'Upload File',
+  list: 'Files in this project',
+  loadError: 'We could not load the files of this project.',
+  empty: 'No files yet. Upload the first one.',
+  truncated: 'Showing the newest files only. Older files are not listed here.',
+  by: 'By {{name}}',
+  unknownUploader: 'Unknown',
+  download: 'Download {{name}}',
+  downloadError: 'We could not download "{{name}}". Try again.',
+  type: { file: 'File' },
+  create: {
+    title: 'Upload a file',
+    intro: 'The file is added to this project.',
+    submit: 'Upload',
+    back: 'Back to files',
+    fields: { file: 'File', name: 'Name (optional)' },
+    placeholders: { name: 'Shown instead of the file name' },
+    hints: { file: 'Up to 20 MB.' },
+  },
+  validation: {
+    fileRequired: 'Choose a file to upload.',
+    fileTooLarge: 'The file is larger than 20 MB.',
+    nameMax: 'The name must be 255 characters or fewer.',
+  },
+} as const;

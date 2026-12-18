@@ -1,6 +1,7 @@
 import { getDb } from './db';
 import type {
   MockDb,
+  MockFile,
   MockMeeting,
   MockNotification,
   MockProject,
@@ -139,7 +140,7 @@ export function projectDetail(project: MockProject) {
       completed_percentage: percent(count('Completed'), total),
     },
     counts: {
-      files: db.files.length,
+      files: db.files.filter((file) => file.projectId === project.id).length,
       meetings: db.meetings.length,
       messages: 9,
       teams: String(project.teamIds.length),
@@ -177,3 +178,35 @@ export const notificationDto = (notification: MockNotification) => ({
   read_at: notification.readAt,
   created_at: notification.createdAt,
 });
+
+/** "6.4 MB", like the API's `file_size_formatted`. */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** The API's `FileAttachmentResource`. */
+export function fileDto(file: MockFile) {
+  const db = getDb();
+  const project = db.projects.find((candidate) => candidate.id === file.projectId);
+  const uploader = findUser(db, file.uploadedBy);
+  return {
+    id: file.id,
+    name: file.name,
+    file_path: `uploads/${file.id}/${file.name}`,
+    file_size: file.sizeBytes,
+    file_size_formatted: formatBytes(file.sizeBytes),
+    mime_type: file.mimeType,
+    url: `/api/v1/files/${file.id}/download`,
+    project_id: file.projectId,
+    task_id: null,
+    uploaded_by: uploader?.name ?? '',
+    uploaded_by_id: file.uploadedBy,
+    project: project ? { id: project.id, name: project.name } : null,
+    task: null,
+    uploader: uploader ? { id: uploader.id, name: uploader.name, email: uploader.email } : null,
+    created_at: file.createdAt,
+    updated_at: file.createdAt,
+  };
+}

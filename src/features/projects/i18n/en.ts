@@ -80,7 +80,6 @@ export const en = {
       tasks: 'Tasks',
       teams: 'Teams',
       files: 'Files',
-      comingSoon: '(coming soon)',
     },
   },
   overview: {

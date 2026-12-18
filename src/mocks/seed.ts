@@ -11,7 +11,8 @@ import type {
   TaskStatus,
 } from './types';
 
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
+const HOUR = 3_600_000;
 const DAY = 86_400_000;
 
 const iso = (time: number) => new Date(time).toISOString();
@@ -54,6 +55,22 @@ const PROJECTS: readonly [string, string, ProjectStatus, Priority, number, numbe
   ['Internal Tools', 'Admin tools for the support team.', 'Pending', 'Low', -10, 80],
   ['Onboarding Flow', 'Shorter onboarding for new workspaces.', 'In Progress', 'High', 20, 45],
   ['Analytics Dashboard', 'Usage analytics for customers.', 'Cancelled', 'Medium', 100, 40],
+];
+
+const PDF = 'application/pdf';
+const SHEET = 'application/vnd.ms-excel';
+const PNG = 'image/png';
+
+const FILES: readonly [string, string, number, number, number, number][] = [
+  // name, mime type, bytes, project id, uploaded by (user id), hours ago
+  ['Design mockups.pdf', PDF, 6_710_886, 1, 3, 1],
+  ['UX_Research_Summary.pdf', PDF, 1_258_291, 1, 3, 24],
+  ['Brand_Guidelines.pdf', PDF, 5_033_165, 1, 2, 120],
+  ['Moodboard.png', PNG, 2_411_724, 1, 3, 150],
+  ['Component_Inventory.xlsx', SHEET, 88_064, 1, 4, 200],
+  ['Release_Checklist.xlsx', SHEET, 88_064, 2, 5, 48],
+  ['API_Contract.pdf', PDF, 412_672, 2, 7, 72],
+  ['Portal_Wireframes.pdf', PDF, 3_145_728, 3, 3, 96],
 ];
 
 const TASK_NAMES = [
@@ -220,37 +237,21 @@ export function createSeed(now: Date): MockDb {
         participantIds,
       }),
     ),
-    files: [
-      {
-        id: 1,
-        name: 'UX_Research_Summary.pdf',
-        mimeType: 'application/pdf',
-        sizeLabel: '1.2 MB',
-        uploadedBy: 3,
-        createdAt: iso(base - DAY),
-      },
-      {
-        id: 2,
-        name: 'Release_Checklist.xlsx',
-        mimeType: 'application/vnd.ms-excel',
-        sizeLabel: '86 KB',
-        uploadedBy: 5,
-        createdAt: iso(base - 2 * DAY),
-      },
-      {
-        id: 3,
-        name: 'Brand_Guidelines.pdf',
-        mimeType: 'application/pdf',
-        sizeLabel: '4.8 MB',
-        uploadedBy: 2,
-        createdAt: iso(base - 5 * DAY),
-      },
-    ],
+    files: FILES.map(([name, mimeType, sizeBytes, projectId, uploadedBy, hoursAgo], index) => ({
+      id: index + 1,
+      name,
+      mimeType,
+      sizeBytes,
+      projectId,
+      uploadedBy,
+      createdAt: iso(base - hoursAgo * HOUR),
+    })),
     nextIds: {
       user: users.length + 1,
       project: projects.length + 1,
       task: tasks.length + 1,
       meeting: MEETINGS.length + 1,
+      file: FILES.length + 1,
     },
   };
 }

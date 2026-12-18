@@ -84,7 +84,6 @@ export const ar = {
       tasks: 'المهام',
       teams: 'الفرق',
       files: 'الملفات',
-      comingSoon: '(قريبًا)',
     },
   },
   overview: {

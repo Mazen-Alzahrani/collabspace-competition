@@ -85,11 +85,13 @@ export interface MockNotification {
   readAt: string | null;
 }
 
-interface MockFile {
+export interface MockFile {
   id: number;
   name: string;
   mimeType: string;
-  sizeLabel: string;
+  /** Only the size is kept: the demo does not store file contents (browser storage is small). */
+  sizeBytes: number;
+  projectId: number | null;
   uploadedBy: number;
   createdAt: string;
 }
@@ -103,5 +105,5 @@ export interface MockDb {
   meetings: MockMeeting[];
   files: MockFile[];
   notifications: MockNotification[];
-  nextIds: { user: number; project: number; task: number; meeting: number };
+  nextIds: { user: number; project: number; task: number; meeting: number; file: number };
 }
